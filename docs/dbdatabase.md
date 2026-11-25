@@ -2,7 +2,7 @@
 
 Cập nhật trạng thái Database: **21/11/2026**. Các giai đoạn Backend bên dưới giữ nguyên mốc lịch sử của chúng.
 
-> **Hiện trạng Database mới nhất:** MySQL live `library_db1` có đủ 17 bảng. Hai CHECK của `subscription_plans` và CHECK mục tiêu của `payments` đã có trong schema chuẩn nhưng chưa được áp dụng lên live; dữ liệu được kiểm tra gần nhất chưa vi phạm. Không chạy DDL/DML live trong lần cập nhật tài liệu này. Xem [Database README](../database/README.md), [từ điển 17 bảng](../database/DATA_DICTIONARY_VI.md) và [hướng dẫn migration](../database/migrations/README.md).
+> **Schema chuẩn:** `library_db1.sql` có 16 bảng nghiệp vụ. Lần đối chiếu MySQL live được ghi ngày 21/11/2026 còn có bảng phụ `lr_schema_migrations`; yêu cầu gỡ bảng phụ khỏi live đang chờ thực hiện do phiên công cụ không có mật khẩu MySQL. Hai CHECK của `subscription_plans` và CHECK mục tiêu của `payments` chưa được áp dụng lên live theo lần đối chiếu gần nhất. Xem [Database README](../database/README.md), [từ điển 16 bảng nghiệp vụ](../database/DATA_DICTIONARY_VI.md) và [hướng dẫn migration](../database/migrations/README.md).
 
 Tài liệu này là sổ theo dõi ngắn gọn cho phần Database và các việc Backend phụ thuộc Database. Nội dung tại đây thay thế cách đánh số và nhận định đã lỗi thời trong hai bản review cũ. Trước khi sửa Database hoặc Backend, phải đọc file này và đối chiếu code hiện tại.
 

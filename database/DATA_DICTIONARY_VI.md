@@ -1,6 +1,6 @@
 # Từ điển dữ liệu Database
 
-> Diễn giải các cột trong [`library_db1.sql`](library_db1.sql), schema chuẩn của Project. Kiểu dữ liệu theo khai báo SQL. Danh sách gồm 17 bảng.
+> Diễn giải các cột trong [`library_db1.sql`](library_db1.sql), schema chuẩn của Project. Kiểu dữ liệu theo khai báo SQL. Danh sách gồm 16 bảng nghiệp vụ.
 
 ## 1. `users` — Tài khoản
 
@@ -303,13 +303,6 @@
 | `active` | BOOLEAN | Giao dịch được xem là đang hoạt động hay không. |
 | `created_at` | TIMESTAMP | Thời điểm tạo bản ghi. |
 | `updated_at` | TIMESTAMP | Thời điểm cập nhật gần nhất. |
-
-## 17. `lr_schema_migrations` — Dấu mốc chuyển đổi
-
-| Cột | Kiểu | Ý nghĩa |
-|---|---|---|
-| `version` | VARCHAR(100) | Mã duy nhất của lần chuyển đổi đã áp dụng; khóa chính. |
-| `applied_at` | TIMESTAMP | Thời điểm ghi nhận chuyển đổi. |
 
 ## Quan hệ khóa ngoại chính
 

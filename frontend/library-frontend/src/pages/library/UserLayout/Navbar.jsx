@@ -19,8 +19,6 @@ import {
   Tooltip,
   Typography,
 } from "@mui/material";
-import { navigationItems, secondaryItems } from "./NavigationItems";
-import { isActive } from "./util";
 import { useLocation, useNavigate, Link as RouterLink } from "react-router-dom";
 import MenuIcon from "@mui/icons-material/MenuRounded";
 import HomeRoundedIcon from "@mui/icons-material/HomeRounded";
@@ -68,11 +66,6 @@ const Navbar = ({ handleDrawerToggle }) => {
     scope: `${user?.id || "guest"}:${user?.role || "USER"}`,
   });
 
-  const currentItem = [...navigationItems, ...secondaryItems].find((item) =>
-    isActive(item.path, location),
-  );
-
-
   const handleSearchSubmit = (e) => {
     if (e) e.preventDefault();
     const clean = searchQuery.trim();
@@ -116,21 +109,7 @@ const Navbar = ({ handleDrawerToggle }) => {
           <MenuIcon />
         </IconButton>
 
-        {/* Tiêu đề trang bên trái */}
-        <Box sx={{ flexGrow: 1, minWidth: 0, pr: 2 }}>
-          <Typography
-            variant="h6"
-            noWrap
-            component="div"
-            sx={{
-              fontWeight: 750,
-              color: "primary.main",
-              fontSize: "1.125rem",
-            }}
-          >
-            {currentItem?.title || "Tổng quan bạn đọc"}
-          </Typography>
-        </Box>
+        <Box sx={{ flexGrow: 1 }} />
 
         {/* KHU VỰC CÔNG CỤ TOOLBAR BÊN PHẢI (Thứ tự: Tìm kiếm -> Thông báo -> Trang chủ -> Avatar -> Vào quản trị) */}
         <Stack direction="row" spacing={1.25} alignItems="center">

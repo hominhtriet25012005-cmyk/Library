@@ -49,7 +49,7 @@ export const adminNavigationSections = [
           "Tra cứu lượt mượn, cấp sách, trả, gia hạn và cập nhật quá hạn.",
       },
       {
-        title: "Đặt giữ",
+        title: "Yêu cầu mượn",
         path: "/admin/reservations",
         icon: "reservations",
         stage: "AD5",

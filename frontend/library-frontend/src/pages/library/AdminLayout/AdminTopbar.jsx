@@ -20,7 +20,7 @@ import {
   Tooltip,
   Typography,
 } from "@mui/material";
-import { useLocation, useNavigate, Link as RouterLink } from "react-router-dom";
+import { useNavigate, Link as RouterLink } from "react-router-dom";
 import MenuRoundedIcon from "@mui/icons-material/MenuRounded";
 import HomeRoundedIcon from "@mui/icons-material/HomeRounded";
 import NotificationsNoneRoundedIcon from "@mui/icons-material/NotificationsNoneRounded";
@@ -30,7 +30,6 @@ import SwapHorizRoundedIcon from "@mui/icons-material/SwapHorizRounded";
 import SettingsIcon from "@mui/icons-material/Settings";
 import LogoutIcon from "@mui/icons-material/Logout";
 import { useAuth } from "../../../auth/useAuth";
-import { adminPageForPath } from "./adminNavigation";
 import { adminDrawerWidth } from "./AdminSidebar";
 import { formatDateTimeVN } from "../../../utils/formatters";
 import { useNotifications } from "../../../notifications/useNotifications.js";
@@ -39,7 +38,6 @@ import { notificationPath } from "../../../api/notifications.js";
 
 const AdminTopbar = ({ onMenuClick, density, onDensityChange }) => {
   const { user, signOut } = useAuth();
-  const location = useLocation();
   const navigate = useNavigate();
   const [accountAnchor, setAccountAnchor] = useState(null);
   const [settingsAnchor, setSettingsAnchor] = useState(null);
@@ -59,7 +57,6 @@ const AdminTopbar = ({ onMenuClick, density, onDensityChange }) => {
     enabled: Boolean(user?.id),
     scope: `${user?.id || "guest"}:${user?.role || "ADMIN"}`,
   });
-  const page = adminPageForPath(location.pathname);
 
   const go = (path) => {
     setAccountAnchor(null);
@@ -93,16 +90,7 @@ const AdminTopbar = ({ onMenuClick, density, onDensityChange }) => {
         >
           <MenuRoundedIcon />
         </IconButton>
-        <Box sx={{ flexGrow: 1, minWidth: 0 }}>
-          <Typography
-            variant="subtitle1"
-            component="h1"
-            noWrap
-            sx={{ fontWeight: 700, color: "text.primary" }}
-          >
-            {page?.title ?? "Quản trị thư viện"}
-          </Typography>
-        </Box>
+        <Box sx={{ flexGrow: 1 }} />
 
         <Tooltip title="Về trang chủ Thư viện Kinh sách Phật giáo">
           <IconButton

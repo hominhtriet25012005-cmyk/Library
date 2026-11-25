@@ -117,7 +117,10 @@ const AdminPaymentsPage = () => {
   useEffect(() => {
     const controller = new AbortController();
     adminFinanceApi
-      .payments({ page, search: searchTerm, type: typeFilter, status: statusFilter }, { signal: controller.signal })
+      .payments(
+        { page, search: searchTerm, type: typeFilter, status: statusFilter },
+        { signal: controller.signal },
+      )
       .then((data) => {
         if (controller.signal.aborted) return;
         if (page > 0 && page >= data.totalPages) {
@@ -203,7 +206,12 @@ const AdminPaymentsPage = () => {
 
   // Thống kê toàn hệ thống
   const summary = useAdminSummary(result);
-  const statistics = summary.data?.payments ?? {"totalCount":"—","successCount":"—","pendingCount":"—","totalSuccessAmount":"—"};
+  const statistics = summary.data?.payments ?? {
+    totalCount: "—",
+    successCount: "—",
+    pendingCount: "—",
+    totalSuccessAmount: "—",
+  };
 
   // Dữ liệu đã được Backend lọc
   const filteredList = result?.content || [];
@@ -277,7 +285,7 @@ const AdminPaymentsPage = () => {
       )}
 
       {/* Thẻ thống kê */}
-      <Typography variant="caption">Thống kê toàn hệ thống</Typography>
+
       {summary.error && <Alert severity="error">{summary.error}</Alert>}
       <StatCardGrid columns={{ xs: 1, sm: 2, lg: 4 }} sx={{ mb: 3 }}>
         <StatCard
@@ -301,7 +309,9 @@ const AdminPaymentsPage = () => {
         <StatCard
           title="Doanh thu thực thu "
           value={
-            loading || !summary.data ? "—" : formatCurrencyVND(statistics.totalSuccessAmount)
+            loading || !summary.data
+              ? "—"
+              : formatCurrencyVND(statistics.totalSuccessAmount)
           }
           icon={AccountBalanceWalletRoundedIcon}
           color="navy"
@@ -311,7 +321,10 @@ const AdminPaymentsPage = () => {
       {/* Bộ lọc tìm kiếm */}
       <SearchFilterBar
         searchValue={searchTerm}
-        onSearchChange={(value) => { setPage(0); setSearchTerm(value); }}
+        onSearchChange={(value) => {
+          setPage(0);
+          setSearchTerm(value);
+        }}
         onReset={handleResetFilters}
         searchPlaceholder="Tìm theo ID, người nộp, email, mã đơn..."
         searchLabel="Tra cứu giao dịch"
@@ -326,7 +339,10 @@ const AdminPaymentsPage = () => {
                 labelId="payment-type-filter-label"
                 label="Loại giao dịch"
                 value={typeFilter}
-                onChange={(e) => { setPage(0); setTypeFilter(e.target.value); }}
+                onChange={(e) => {
+                  setPage(0);
+                  setTypeFilter(e.target.value);
+                }}
                 sx={{ borderRadius: "10px" }}
               >
                 <MenuItem value="ALL">Tất cả loại</MenuItem>
@@ -346,7 +362,10 @@ const AdminPaymentsPage = () => {
                 labelId="payment-status-filter-label"
                 label="Trạng thái"
                 value={statusFilter}
-                onChange={(e) => { setPage(0); setStatusFilter(e.target.value); }}
+                onChange={(e) => {
+                  setPage(0);
+                  setStatusFilter(e.target.value);
+                }}
                 sx={{ borderRadius: "10px" }}
               >
                 <MenuItem value="ALL">Tất cả trạng thái</MenuItem>
@@ -376,8 +395,7 @@ const AdminPaymentsPage = () => {
         <Table sx={{ minWidth: 900 }}>
           <TableHead
             sx={{
-              bgcolor: () =>
-                "#f8fafc",
+              bgcolor: () => "#f8fafc",
             }}
           >
             <TableRow>
@@ -534,11 +552,9 @@ const AdminPaymentsPage = () => {
                         onClick={() => openDetail(payment)}
                         sx={{
                           color: "primary.main",
-                          bgcolor: () =>
-                            "rgba(23,105,255,0.06)",
+                          bgcolor: () => "rgba(23,105,255,0.06)",
                           "&:hover": {
-                            bgcolor: () =>
-                              "rgba(23,105,255,0.12)",
+                            bgcolor: () => "rgba(23,105,255,0.12)",
                           },
                         }}
                       >
@@ -621,8 +637,7 @@ const AdminPaymentsPage = () => {
                 sx={{
                   p: 2.5,
                   borderRadius: 2.5,
-                  bgcolor: () =>
-                    "#f8fafc",
+                  bgcolor: () => "#f8fafc",
                   borderColor: "divider",
                 }}
               >

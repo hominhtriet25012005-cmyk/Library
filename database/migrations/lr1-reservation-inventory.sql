@@ -2,7 +2,9 @@
 -- Dừng Backend và sao lưu Database trước khi áp dụng.
 -- Trước LR-1, sách ở trạng thái AVAILABLE vẫn được tính trong available_copies.
 -- Lệnh UPDATE bên dưới trừ các bản đang được giữ khỏi số bản có thể cho mượn.
--- Không chạy migration này trên Database mới hoặc Database đã có dấu LR1_RESERVED_COPIES.
+-- ĐÃ ÁP DỤNG trên library_db1. Không chạy lại trên schema này, kể cả sau khi
+-- lr_schema_migrations được gỡ bỏ: chạy lại sẽ trừ available_copies lần thứ hai.
+-- Chỉ dùng cho Database cũ khác sau khi sao lưu và đối chiếu tồn kho thủ công.
 USE library_db1;
 CREATE TABLE IF NOT EXISTS lr_schema_migrations (
     version VARCHAR(100) PRIMARY KEY,

@@ -131,7 +131,7 @@ const ReservationAction = ({ book, onSuccess }) => {
       {completed ? (
         <Alert severity="success" sx={{ borderRadius: 2 }}>
           {completed?.status === "AVAILABLE"
-            ? "Đã đăng ký mượn. Sách đang chờ ADMIN xác nhận giao. "
+            ? "Đã đăng ký mượn. Sách đang chờ Quản trị viên xác nhận giao. "
             : `Đã vào hàng chờ${completed?.queuePosition ? ` vị trí #${completed.queuePosition}` : ""}. `}
           <Button
             component={Link}
@@ -219,8 +219,38 @@ const ReservationAction = ({ book, onSuccess }) => {
               sx={{ borderRadius: 2, fontSize: "0.8125rem" }}
             >
               {hasCopies
-                ? "Yêu cầu của bạn sẽ chờ ADMIN xác nhận giao sách. Ngày mượn và hạn trả chỉ bắt đầu khi ADMIN giao sách."
+                ? "Yêu cầu của bạn sẽ chờ Quản trị viên xác nhận giao sách. Ngày mượn và hạn trả chỉ bắt đầu khi Quản trị viên giao sách."
                 : "Sách hiện đã hết bản sẵn có. Khi xác nhận, hệ thống sẽ xếp bạn vào hàng chờ và báo khi đến lượt nhận."}
+            </Alert>
+
+            <Alert severity="warning" sx={{ borderRadius: 2 }}>
+              <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 0.5 }}>
+                Lưu ý khi mượn sách
+              </Typography>
+              <Typography variant="body2" sx={{ mb: 0.5 }}>
+                <strong>Trả quá hạn:</strong> 5.000 đ/ngày/cuốn, tối đa bằng giá
+                tham chiếu của sách.
+              </Typography>
+              <Typography variant="body2">
+                <strong>Hư hỏng hoặc mất sách:</strong> bồi thường theo mức độ
+                và quy định thư viện.
+              </Typography>
+              <Button
+                component={Link}
+                to="/about#muc-phat-boi-thuong"
+                target="_blank"
+                rel="noopener noreferrer"
+                size="small"
+                sx={{
+                  mt: 1,
+                  p: 0,
+                  textAlign: "left",
+                  textTransform: "none",
+                  textDecoration: "underline",
+                }}
+              >
+                Xem chi tiết mức phạt và bồi thường
+              </Button>
             </Alert>
 
             <TextField
@@ -228,8 +258,7 @@ const ReservationAction = ({ book, onSuccess }) => {
               size="small"
               multiline
               minRows={2}
-              label="Ghi chú (không bắt buộc)"
-              placeholder="Ghi chú thêm nếu cần..."
+              label="Ghi chú (Không bắt buộc)"
               value={notes}
               onChange={(event) => setNotes(event.target.value)}
               sx={{ "& .MuiOutlinedInput-root": { borderRadius: "10px" } }}
@@ -261,7 +290,11 @@ const ReservationAction = ({ book, onSuccess }) => {
               px: 2.5,
             }}
           >
-            {busy ? "Đang xử lý…" : hasCopies ? "Gửi yêu cầu mượn" : "Xác nhận đặt giữ"}
+            {busy
+              ? "Đang xử lý…"
+              : hasCopies
+                ? "Gửi yêu cầu mượn"
+                : "Xác nhận đặt giữ"}
           </Button>
         </DialogActions>
       </Dialog>

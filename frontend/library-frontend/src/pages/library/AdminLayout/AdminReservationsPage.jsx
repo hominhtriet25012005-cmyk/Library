@@ -4,14 +4,12 @@ import {
   Alert,
   Box,
   Button,
-  Checkbox,
   CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
   DialogTitle,
   FormControl,
-  FormControlLabel,
   IconButton,
   InputLabel,
   MenuItem,
@@ -28,7 +26,6 @@ import {
   Tooltip,
   Typography,
 } from "@mui/material";
-import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 import CheckCircleOutlineRoundedIcon from "@mui/icons-material/CheckCircleOutlineRounded";
 import CancelOutlinedIcon from "@mui/icons-material/CancelOutlined";
@@ -60,11 +57,11 @@ const emptyFilter = {
   userId: "",
   bookId: "",
   status: "ALL",
-  activeOnly: false,
   sortDirection: "DESC",
 };
 
 const isReservationStatus = (status) =>
+  status === "QUEUE" ||
   Object.prototype.hasOwnProperty.call(statusNames, status);
 
 const reservationFilterFromStatus = (status) => ({
@@ -72,7 +69,6 @@ const reservationFilterFromStatus = (status) => ({
   ...(isReservationStatus(status)
     ? {
         status,
-        activeOnly: ["PENDING", "AVAILABLE"].includes(status),
         sortDirection: "ASC",
       }
     : {}),
@@ -117,13 +113,12 @@ const AdminReservationsPage = () => {
   const [notice, setNotice] = useState("");
   const [selected, setSelected] = useState(null);
   const [action, setAction] = useState(null);
-  const [form, setForm] = useState({ userId: "", bookId: "", notes: "" });
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState("");
 
   useEffect(() => {
-    const requestedStatus = searchParams.get("status");
-    if (!isReservationStatus(requestedStatus)) return;
+    const urlStatus = searchParams.get("status");
+    const requestedStatus = isReservationStatus(urlStatus) ? urlStatus : "ALL";
     if (filter.status === requestedStatus) return;
     const next = reservationFilterFromStatus(requestedStatus);
     setDraft(next);
@@ -137,7 +132,16 @@ const AdminReservationsPage = () => {
   useEffect(() => {
     const controller = new AbortController();
     adminReservationsApi
-      .search({ ...filter, page }, { signal: controller.signal })
+      .search(
+        {
+          ...filter,
+          page,
+          // Cần xử lý là nhóm trạng thái trên giao diện, không phải trạng thái lưu trong Database.
+          status: filter.status === "QUEUE" ? "ALL" : filter.status,
+          activeOnly: filter.status === "QUEUE",
+        },
+        { signal: controller.signal },
+      )
       .then((data) => {
         if (controller.signal.aborted) return;
         if (page > 0 && page >= data.totalPages) {
@@ -176,8 +180,7 @@ const AdminReservationsPage = () => {
     applyFilter({
       userId: "",
       bookId: String(bookId),
-      status: "ALL",
-      activeOnly: true,
+      status: "QUEUE",
       sortDirection: "ASC",
     });
 
@@ -191,7 +194,6 @@ const AdminReservationsPage = () => {
     setSelected(null);
     setAction({ kind, reservation });
     setActionError("");
-    setForm({ userId: "", bookId: "", notes: "" });
   };
 
   const closeAction = () => {
@@ -205,10 +207,7 @@ const AdminReservationsPage = () => {
     setNotice("");
     try {
       let updated;
-      if (action.kind === "create") {
-        updated = await adminReservationsApi.create(form);
-        setNotice(`Đã tạo đặt giữ #${updated.id}.`);
-      } else if (action.kind === "cancel") {
+      if (action.kind === "cancel") {
         updated = await adminReservationsApi.cancel(action.reservation.id);
         setNotice(`Đã hủy đặt giữ #${updated.id}.`);
       } else {
@@ -233,18 +232,7 @@ const AdminReservationsPage = () => {
       component="section"
       sx={{ maxWidth: 1240, mx: "auto", py: { xs: 2.5, sm: 3.5 } }}
     >
-      <PageHeader
-        title="Quản lý đặt giữ sách"
-        action={
-          <Button
-            variant="contained"
-            startIcon={<AddRoundedIcon />}
-            onClick={() => openAction("create")}
-          >
-            Tạo đặt giữ
-          </Button>
-        }
-      />
+      <PageHeader title="Quản lý yêu cầu mượn sách" />
 
       {/* Thanh bộ lọc */}
       <SearchFilterBar
@@ -293,6 +281,7 @@ const AdminReservationsPage = () => {
             }
           >
             <MenuItem value="ALL">Tất cả trạng thái</MenuItem>
+            <MenuItem value="QUEUE">Cần xử lý </MenuItem>
             {Object.entries(statusNames).map(([value, label]) => (
               <MenuItem key={value} value={value}>
                 {label}
@@ -300,22 +289,6 @@ const AdminReservationsPage = () => {
             ))}
           </Select>
         </FormControl>
-
-        <FormControlLabel
-          control={
-            <Checkbox
-              checked={draft.activeOnly}
-              onChange={(event) =>
-                setDraft({ ...draft, activeOnly: event.target.checked })
-              }
-            />
-          }
-          label={
-            <Typography variant="body2">
-              Chỉ xem hàng đợi (chờ/sẵn sàng)
-            </Typography>
-          }
-        />
       </SearchFilterBar>
 
       {notice && (
@@ -635,7 +608,7 @@ const AdminReservationsPage = () => {
         </DialogActions>
       </Dialog>
 
-      {/* Modal Thao tác Tạo mới / Hủy / Giao sách */}
+      {/* Modal Thao tác Hủy / Giao sách */}
       <Dialog
         open={Boolean(action)}
         onClose={closeAction}
@@ -657,11 +630,9 @@ const AdminReservationsPage = () => {
             variant="h6"
             sx={{ fontWeight: 750, color: "text.primary" }}
           >
-            {action?.kind === "create"
-              ? "Tạo đặt giữ mới cho độc giả"
-              : action?.kind === "cancel"
-                ? `Xác nhận hủy đặt giữ · #${action?.reservation?.id}`
-                : `Xác nhận giao sách · #${action?.reservation?.id}`}
+            {action?.kind === "cancel"
+              ? `Xác nhận hủy đặt giữ · #${action?.reservation?.id}`
+              : `Xác nhận giao sách · #${action?.reservation?.id}`}
           </Typography>
           <IconButton size="small" onClick={closeAction} disabled={busy}>
             <CloseRoundedIcon fontSize="small" />
@@ -670,44 +641,6 @@ const AdminReservationsPage = () => {
 
         <DialogContent sx={{ px: 3, py: 2 }}>
           <Stack spacing={2} sx={{ pt: 1 }}>
-            {action?.kind === "create" && (
-              <>
-                <Typography variant="body2" color="text.secondary">
-                  Đặt giữ chỉ hợp lệ khi sách đã hết bản sẵn. Độc giả phải chưa
-                  mượn hoặc chưa đặt giữ cuốn sách này.
-                </Typography>
-                <TextField
-                  label="ID người dùng (User ID)"
-                  type="number"
-                  required
-                  placeholder="VD: 2"
-                  value={form.userId}
-                  onChange={(event) =>
-                    setForm({ ...form, userId: event.target.value })
-                  }
-                />
-                <TextField
-                  label="ID sách (Book ID)"
-                  type="number"
-                  required
-                  placeholder="VD: 12"
-                  value={form.bookId}
-                  onChange={(event) =>
-                    setForm({ ...form, bookId: event.target.value })
-                  }
-                />
-                <TextField
-                  label="Ghi chú (không bắt buộc)"
-                  multiline
-                  maxRows={3}
-                  value={form.notes}
-                  onChange={(event) =>
-                    setForm({ ...form, notes: event.target.value })
-                  }
-                />
-              </>
-            )}
-
             {action?.kind === "cancel" && (
               <Typography variant="body2" color="text.secondary">
                 Bạn có chắc chắn muốn hủy đặt giữ{" "}

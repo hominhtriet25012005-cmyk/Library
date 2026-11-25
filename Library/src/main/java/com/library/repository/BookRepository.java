@@ -11,6 +11,30 @@ import java.util.Optional;
 
 public interface BookRepository extends JpaRepository<Book, Long> {
 
+    // Chọn sách đang hoạt động, loại sách đang mượn/đặt giữ và các kết quả đã chọn.
+    // Khi ưu tiên sở thích, chỉ lấy sách cùng thể loại với lịch sử mượn hoặc yêu thích.
+    @Query("""
+            select b from Book b
+            where b.active = true and b.id not in :excludedIds
+              and not exists (select l.id from BookLoan l where l.user.id = :userId
+                  and l.book.id = b.id and l.status in :loanStatuses)
+              and not exists (select r.id from Reservation r where r.user.id = :userId
+                  and r.book.id = b.id and r.status in :reservationStatuses)
+              and (:preferredOnly = false
+                  or exists (select l.id from BookLoan l where l.user.id = :userId
+                      and l.book.genre.id = b.genre.id)
+                  or exists (select w.id from Wishlist w where w.user.id = :userId
+                      and w.book.genre.id = b.genre.id))
+            order by b.createdAt desc, b.id desc
+            """)
+    java.util.List<Book> findRecommendationCandidates(
+            @Param("userId") Long userId,
+            @Param("preferredOnly") boolean preferredOnly,
+            @Param("excludedIds") java.util.Collection<Long> excludedIds,
+            @Param("loanStatuses") java.util.Collection<com.library.domain.BookLoanStatus> loanStatuses,
+            @Param("reservationStatuses") java.util.Collection<com.library.domain.ReservationStatus> reservationStatuses,
+            Pageable pageable);
+
     // Tìm đầu sách theo mã và khóa bản ghi trong lúc cập nhật số lượng bản sách.
     @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
     @Query("select b from Book b where b.id = :id")

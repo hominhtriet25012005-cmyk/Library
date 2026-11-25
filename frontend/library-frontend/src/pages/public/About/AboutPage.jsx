@@ -139,8 +139,8 @@ export const AboutPage = () => {
   const [liveGenres, setLiveGenres] = useState([]);
 
   useEffect(() => {
-    if (location.hash === "#quy-dinh-chung") {
-      const target = document.getElementById("quy-dinh-chung");
+    if (["#quy-dinh-chung", "#muc-phat-boi-thuong"].includes(location.hash)) {
+      const target = document.getElementById(location.hash.slice(1));
       if (target) {
         target.scrollIntoView({ behavior: "smooth", block: "start" });
       }
@@ -749,7 +749,7 @@ export const AboutPage = () => {
             </Stack>
           </Paper>
 
-          <Paper elevation={0} sx={{ p: { xs: 2.5, sm: 4 }, borderRadius: "16px", border: `1px solid ${publicPalette.border}`, mb: 4 }}>
+          <Paper id="muc-phat-boi-thuong" elevation={0} sx={{ scrollMarginTop: "120px", p: { xs: 2.5, sm: 4 }, borderRadius: "16px", border: `1px solid ${publicPalette.border}`, mb: 4 }}>
             <Typography component="h3" variant="h5" sx={{ fontFamily: publicFonts.serif, mb: 2 }}>
               Mức phạt và bồi thường
             </Typography>

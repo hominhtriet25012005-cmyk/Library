@@ -56,10 +56,7 @@ const ProfilePage = () => {
 
   return (
     <Box sx={{ maxWidth: 960, mx: "auto", pb: 6 }}>
-      <PageHeader
-        title="Hồ sơ tài khoản"
-        icon={PersonRoundedIcon}
-      />
+      <PageHeader title="Hồ sơ tài khoản" icon={PersonRoundedIcon} />
 
       <Stack spacing={3}>
         <EmailVerificationNotice showVerified />
@@ -73,8 +70,7 @@ const ProfilePage = () => {
             borderColor: "divider",
             background: () =>
               "linear-gradient(135deg, #EBF1EE 0%, #ffffff 60%)",
-            boxShadow: () =>
-              "0 4px 20px -2px rgba(49, 91, 76, 0.08)",
+            boxShadow: () => "0 4px 20px -2px rgba(49, 91, 76, 0.08)",
             display: "flex",
             flexDirection: { xs: "column", sm: "row" },
             alignItems: { xs: "center", sm: "flex-start" },
@@ -118,10 +114,14 @@ const ProfilePage = () => {
                 sx={{
                   fontWeight: 700,
                   borderRadius: 2,
-                  bgcolor: isAdmin ? "rgba(169, 130, 71, 0.15)" : "rgba(49, 91, 76, 0.12)",
+                  bgcolor: isAdmin
+                    ? "rgba(169, 130, 71, 0.15)"
+                    : "rgba(49, 91, 76, 0.12)",
                   color: isAdmin ? "#8C6833" : "#315B4C",
                   border: "1px solid",
-                  borderColor: isAdmin ? "rgba(169, 130, 71, 0.35)" : "rgba(49, 91, 76, 0.25)",
+                  borderColor: isAdmin
+                    ? "rgba(169, 130, 71, 0.35)"
+                    : "rgba(49, 91, 76, 0.25)",
                 }}
               />
             </Box>
@@ -379,7 +379,7 @@ const ProfilePage = () => {
                     variant="body1"
                     sx={{ fontWeight: 600, color: "#1e293b" }}
                   >
-                    {isAdmin ? "Quản trị viên (Admin)" : "Bạn đọc (User)"}
+                    {isAdmin ? "Quản trị viên (Admin)" : "Bạn đọc "}
                   </Typography>
                 </Box>
               </Box>

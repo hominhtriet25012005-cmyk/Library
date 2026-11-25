@@ -178,7 +178,12 @@ const AdminFinesPage = () => {
   };
 
   const summary = useAdminSummary(result);
-  const statistics = summary.data?.fines ?? {"pendingCount":"—","paidCount":"—","totalCollected":"—","totalDebt":"—"};
+  const statistics = summary.data?.fines ?? {
+    pendingCount: "—",
+    paidCount: "—",
+    totalCollected: "—",
+    totalDebt: "—",
+  };
 
   return (
     <Box
@@ -227,7 +232,7 @@ const AdminFinesPage = () => {
       )}
 
       {/* Thẻ thống kê */}
-      <Typography variant="caption">Thống kê toàn hệ thống</Typography>
+
       {summary.error && <Alert severity="error">{summary.error}</Alert>}
       <StatCardGrid columns={{ xs: 1, sm: 2, lg: 4 }} sx={{ mb: 3 }}>
         <StatCard
@@ -244,13 +249,21 @@ const AdminFinesPage = () => {
         />
         <StatCard
           title="Tổng đã thu "
-          value={loading || !summary.data ? "—" : formatCurrencyVND(statistics.totalCollected)}
+          value={
+            loading || !summary.data
+              ? "—"
+              : formatCurrencyVND(statistics.totalCollected)
+          }
           icon={PaidRoundedIcon}
           color="primary"
         />
         <StatCard
           title="Tổng còn nợ "
-          value={loading || !summary.data ? "—" : formatCurrencyVND(statistics.totalDebt)}
+          value={
+            loading || !summary.data
+              ? "—"
+              : formatCurrencyVND(statistics.totalDebt)
+          }
           icon={ReportProblemRoundedIcon}
           color="error"
         />
@@ -325,8 +338,7 @@ const AdminFinesPage = () => {
         <Table sx={{ minWidth: 850 }}>
           <TableHead
             sx={{
-              bgcolor: () =>
-                "#f8fafc",
+              bgcolor: () => "#f8fafc",
             }}
           >
             <TableRow>
@@ -480,11 +492,9 @@ const AdminFinesPage = () => {
                         onClick={() => setSelected(fine)}
                         sx={{
                           color: "primary.main",
-                          bgcolor: () =>
-                            "rgba(23,105,255,0.06)",
+                          bgcolor: () => "rgba(23,105,255,0.06)",
                           "&:hover": {
-                            bgcolor: () =>
-                              "rgba(23,105,255,0.12)",
+                            bgcolor: () => "rgba(23,105,255,0.12)",
                           },
                         }}
                       >

@@ -289,7 +289,7 @@ const BookDetailContent = ({ id }) => {
                       }}
                     >
                       {activeReservation.status === "AVAILABLE"
-                        ? "Sách sẵn sàng, chờ ADMIN xác nhận giao"
+                        ? "Chờ Quản trị viên xác nhận "
                         : "Bạn đang ở hàng chờ cuốn sách này"}
                     </Button>
                   ) : (

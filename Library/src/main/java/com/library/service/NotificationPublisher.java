@@ -5,6 +5,11 @@ import com.library.domain.UserRole;
 
 public interface NotificationPublisher {
 
+    // Gửi thông báo lên chuông của các tài khoản thuộc vai trò, không gửi email.
+    void publishInAppToRole(UserRole role, Long createdByUserId,
+            NotificationEventType eventType, String title, String message,
+            String actionUrl, String sourceType, Long sourceId, String occurrenceKey);
+
     // Tạo thông báo cho một người nhận cụ thể, có thể gắn với sự kiện nghiệp vụ để tránh gửi trùng.
     void publish(
             Long recipientUserId,

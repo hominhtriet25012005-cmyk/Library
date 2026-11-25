@@ -100,7 +100,7 @@ public class PayOSSettlementService {
         publishSuccessfulMembershipPayment(payment, subscription);
     }
 
-    // Thông báo cho người dùng khi thanh toán gói thành viên thành công.
+    // Thông báo cho người dùng và chuông ADMIN khi thanh toán gói thành viên thành công.
     private void publishSuccessfulMembershipPayment(
             Payment payment,
             com.library.model.Subscription subscription) {
@@ -131,5 +131,26 @@ public class PayOSSettlementService {
                 "PAYMENT",
                 payment.getId(),
                 null);
+
+        // Phân biệt thông báo quản trị với biên nhận cá nhân, kể cả khi ADMIN tự mua gói.
+        // Khóa theo giao dịch và người nhận giúp callback payOS lặp lại không tạo thông báo trùng.
+        String readerName = payment.getUser().getFullName();
+        if (readerName == null || readerName.isBlank()) {
+            readerName = "Bạn đọc #" + payment.getUser().getId();
+        }
+        String formattedAmount = java.text.NumberFormat
+                .getIntegerInstance(java.util.Locale.forLanguageTag("vi-VN"))
+                .format(payment.getAmount());
+        notificationPublisher.publishInAppToRole(
+                UserRole.ROLE_ADMIN,
+                payment.getUser().getId(),
+                NotificationEventType.PAYMENT_SUCCEEDED,
+                "Có người dùng thanh toán gói thành viên thành công",
+                readerName + " đã thanh toán " + formattedAmount + " đ cho gói “"
+                        + subscription.getPlanName() + "”. Mã giao dịch #" + payment.getId() + ".",
+                "/admin/subscriptions/members",
+                "PAYMENT",
+                payment.getId(),
+                "ADMIN_MEMBERSHIP");
     }
 }

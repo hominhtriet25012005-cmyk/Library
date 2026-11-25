@@ -1,6 +1,6 @@
 # Lộ trình hệ thống thông báo và email
 
-> Cấu trúc Database hiện tại có 17 bảng. Bốn bảng thông báo/email trong NT-1 đã được đối chiếu trên MySQL live; trạng thái và các ràng buộc Database còn chờ được ghi tại [Database README](../database/README.md).
+> Schema chuẩn hiện tại có 16 bảng nghiệp vụ. Lần đối chiếu MySQL live gần nhất ghi nhận thêm bảng phụ `lr_schema_migrations`; xem trạng thái và các ràng buộc tại [Database README](../database/README.md).
 
 > Tài liệu theo dõi phạm vi, quyết định và tiến độ triển khai hệ thống thông báo cho Library Management System. Đây là kế hoạch; chưa phải xác nhận rằng các chức năng dưới đây đã được triển khai.
 

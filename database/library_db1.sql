@@ -1033,13 +1033,3 @@ CREATE TABLE IF NOT EXISTS payments (
             gateway = 'PAYOS'
         )
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-
--- ============================================================
--- NHÓM 7: THEO DÕI MIGRATION
--- ============================================================
--- Lưu dấu các lần chuyển đổi cấu trúc/dữ liệu đã áp dụng; không phải dữ liệu nghiệp vụ.
-CREATE TABLE IF NOT EXISTS lr_schema_migrations (
-    version VARCHAR(100) PRIMARY KEY,
-    applied_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
-);
-

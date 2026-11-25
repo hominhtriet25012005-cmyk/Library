@@ -46,8 +46,8 @@ export const publicFonts = {
 
 export const publicNavigationItems = [
   { label: "Trang chủ", path: "/" },
-  { label: "Kho kinh sách", path: "/books" },
   { label: "Giới thiệu", path: "/about" },
+  { label: "Kho kinh sách", path: "/books" },
   { label: "Liên hệ", path: "/contact" },
 ];
 

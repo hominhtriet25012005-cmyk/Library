@@ -260,8 +260,7 @@ const PlanDialog = ({ open, plan = null, onClose, onSaved }) => {
             }}
           >
             <TextField
-              label="Mã gói (Plan Code)"
-              placeholder="VD: VIP_GOLD"
+              label="Mã gói "
               required
               value={form.planCode}
               onChange={change("planCode")}
@@ -272,7 +271,6 @@ const PlanDialog = ({ open, plan = null, onClose, onSaved }) => {
             />
             <TextField
               label="Tên gói hiển thị"
-              placeholder="VD: Hội viên Vàng"
               required
               value={form.name}
               onChange={change("name")}
@@ -283,7 +281,6 @@ const PlanDialog = ({ open, plan = null, onClose, onSaved }) => {
 
           <TextField
             label="Mô tả quyền lợi gói"
-            placeholder="Mô tả ngắn gọn về đặc quyền dành cho độc giả..."
             multiline
             minRows={2}
             value={form.description}
@@ -303,7 +300,6 @@ const PlanDialog = ({ open, plan = null, onClose, onSaved }) => {
               fullWidth
               label="Thời hạn sử dụng"
               type="number"
-              placeholder="30"
               required
               value={form.durationDays}
               onChange={change("durationDays")}
@@ -321,7 +317,6 @@ const PlanDialog = ({ open, plan = null, onClose, onSaved }) => {
               fullWidth
               label="Giá cước"
               type="number"
-              placeholder="50000"
               required
               value={form.price}
               onChange={change("price")}
@@ -348,7 +343,6 @@ const PlanDialog = ({ open, plan = null, onClose, onSaved }) => {
               fullWidth
               label="Số sách mượn tối đa"
               type="number"
-              placeholder="5"
               required
               value={form.maxBooksAllowed}
               onChange={change("maxBooksAllowed")}
@@ -366,7 +360,6 @@ const PlanDialog = ({ open, plan = null, onClose, onSaved }) => {
               fullWidth
               label="Hạn mượn tối đa/cuốn"
               type="number"
-              placeholder="14"
               required
               value={form.maxDaysPerBook}
               onChange={change("maxDaysPerBook")}
@@ -399,7 +392,6 @@ const PlanDialog = ({ open, plan = null, onClose, onSaved }) => {
             />
             <TextField
               label="Huy hiệu nổi bật "
-              placeholder="VD: Phổ biến nhất"
               value={form.badgeText}
               onChange={change("badgeText")}
               slotProps={{ htmlInput: { maxLength: 255 } }}
@@ -408,8 +400,7 @@ const PlanDialog = ({ open, plan = null, onClose, onSaved }) => {
           </Box>
 
           <TextField
-            label="Ghi chú quản trị (Nội bộ)"
-            placeholder="Ghi chú chiến dịch hoặc lưu ý cho thủ thư..."
+            label="Ghi chú quản trị"
             value={form.adminNotes}
             onChange={change("adminNotes")}
             slotProps={{ htmlInput: { maxLength: 255 } }}
@@ -662,8 +653,7 @@ export const AdminSubscriptionPlansPage = () => {
         <Table sx={{ minWidth: 800 }}>
           <TableHead
             sx={{
-              bgcolor: () =>
-                "#f8fafc",
+              bgcolor: () => "#f8fafc",
             }}
           >
             <TableRow>
@@ -754,8 +744,7 @@ export const AdminSubscriptionPlansPage = () => {
                             px: 1,
                             py: 0.25,
                             borderRadius: "12px",
-                            bgcolor: () =>
-                              "rgba(23,105,255,0.1)",
+                            bgcolor: () => "rgba(23,105,255,0.1)",
                             color: "primary.main",
                             fontWeight: 700,
                             fontSize: "0.7rem",
@@ -816,11 +805,9 @@ export const AdminSubscriptionPlansPage = () => {
                         onClick={() => setSelected(plan)}
                         sx={{
                           color: "primary.main",
-                          bgcolor: () =>
-                            "rgba(23,105,255,0.06)",
+                          bgcolor: () => "rgba(23,105,255,0.06)",
                           "&:hover": {
-                            bgcolor: () =>
-                              "rgba(23,105,255,0.12)",
+                            bgcolor: () => "rgba(23,105,255,0.12)",
                           },
                         }}
                       >
@@ -1238,8 +1225,7 @@ export const AdminSubscriptionMembersPage = () => {
         <Table sx={{ minWidth: 850 }}>
           <TableHead
             sx={{
-              bgcolor: () =>
-                "#f8fafc",
+              bgcolor: () => "#f8fafc",
             }}
           >
             <TableRow>
@@ -1389,11 +1375,9 @@ export const AdminSubscriptionMembersPage = () => {
                           onClick={() => setSelected(entry)}
                           sx={{
                             color: "primary.main",
-                            bgcolor: () =>
-                              "rgba(23,105,255,0.06)",
+                            bgcolor: () => "rgba(23,105,255,0.06)",
                             "&:hover": {
-                              bgcolor: () =>
-                                "rgba(23,105,255,0.12)",
+                              bgcolor: () => "rgba(23,105,255,0.12)",
                             },
                           }}
                         >

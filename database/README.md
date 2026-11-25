@@ -2,7 +2,7 @@
 
 ## File schema chính
 
-[`library_db1.sql`](library_db1.sql) là lược đồ chuẩn để tạo một Database mới cho Project. File hiện định nghĩa **17 bảng**. Tên bảng, cột và mã trạng thái vẫn viết bằng tiếng Anh để khớp với Backend; chú thích giải thích bằng tiếng Việt.
+[`library_db1.sql`](library_db1.sql) là lược đồ chuẩn để tạo một Database mới cho Project. File định nghĩa **16 bảng nghiệp vụ**. Bảng `lr_schema_migrations` không thuộc lược đồ vận hành của website. Tên bảng, cột và mã trạng thái vẫn viết bằng tiếng Anh để khớp với Backend; chú thích giải thích bằng tiếng Việt.
 
 File schema chính mô tả cấu trúc mong muốn, không chứa tài khoản ADMIN, mật khẩu, dữ liệu mượn thực tế hay lệnh nâng cấp dữ liệu của Database đang chạy. `CREATE TABLE IF NOT EXISTS` chỉ tạo bảng còn thiếu; nó **không thêm cột hoặc CHECK còn thiếu vào bảng đã tồn tại**.
 
@@ -24,15 +24,14 @@ File schema chính mô tả cấu trúc mong muốn, không chứa tài khoản 
 | Mượn, trả, đặt giữ và tiền phạt | `book_loans`, `fines`, `reservations` | Lượt mượn/check-in, khoản phạt và hàng chờ đặt giữ. |
 | Yêu thích và đánh giá | `wishlists`, `book_reviews` | Sách người dùng lưu và đánh giá sao/nhận xét. |
 | Đặt lại mật khẩu và thanh toán | `password_reset_tokens`, `payments` | Mã khôi phục mật khẩu và giao dịch payOS. |
-| Theo dõi chuyển đổi | `lr_schema_migrations` | Dấu mốc một số lần chuyển đổi dữ liệu/lược đồ đã áp dụng. |
 
 ## Đối chiếu MySQL live
 
-Lần đối chiếu chỉ đọc gần nhất được ghi nhận ngày **21/11/2026** trên `library_db1`, MySQL 9.2, cho thấy Database live có đủ **17 bảng** và dữ liệu hiện tại không vi phạm hai quy tắc đang được chuẩn bị cho gói thành viên và mục tiêu thanh toán. Đây là số lượng bảng, không có nghĩa mọi CHECK trong file schema đã được cài vào Database live.
+Lần đối chiếu chỉ đọc gần nhất được ghi nhận ngày **21/11/2026** trên `library_db1`, MySQL 9.2, cho thấy Database live có 16 bảng nghiệp vụ cùng bảng phụ `lr_schema_migrations` (17 bảng tổng cộng). Dữ liệu lúc đó không vi phạm hai quy tắc đang được chuẩn bị cho gói thành viên và mục tiêu thanh toán. Đây là trạng thái lịch sử; việc dọn bảng phụ khỏi MySQL live cần được xác nhận riêng.
 
 Tại lần đối chiếu đó:
 
-- Dấu mốc `LR1_RESERVED_COPIES` đã có trong `lr_schema_migrations`; không chạy lại migration LR-1 vì script có cập nhật số bản khả dụng.
+- Dấu mốc `LR1_RESERVED_COPIES` đã được ghi nhận trong lần đối chiếu đó. Migration LR-1 đã cập nhật tồn kho; tuyệt đối không chạy lại script trên `library_db1`, kể cả sau khi bảng dấu mốc được gỡ bỏ.
 - Hai migration `20261121_subscription_plan_checks.sql` và `20261121_payment_target_check.sql` mới được chuẩn bị trong Project, **chưa chạy lên MySQL live**. Vì vậy các CHECK tương ứng còn là việc cần xử lý riêng.
 - Một số lượt trả lịch sử không có thời điểm check-in. Không tự điền ngày giờ giả vào dữ liệu cũ.
 - Không có lệnh DDL hoặc DML nào được chạy lên MySQL live trong lần cập nhật tài liệu này.

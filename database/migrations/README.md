@@ -10,7 +10,17 @@ Migration là các lệnh nâng cấp một Database **đã có dữ liệu**. C
 
 ## Trạng thái MySQL live được đối chiếu ngày 21/11/2026
 
-Database `library_db1` có đủ 17 bảng chuẩn. Migration `lr1-reservation-inventory.sql` đã được ghi dấu `LR1_RESERVED_COPIES`; không chạy lại vì migration này cập nhật số bản sách khả dụng.
+Lược đồ website có 16 bảng nghiệp vụ. Lần đối chiếu `library_db1` ngày 21/11/2026 ghi nhận thêm bảng phụ `lr_schema_migrations` và dấu `LR1_RESERVED_COPIES`. Migration `lr1-reservation-inventory.sql` đã cập nhật tồn kho; tuyệt đối không chạy lại trên `library_db1`, kể cả khi bảng dấu mốc đã bị xóa.
+
+### Gỡ bảng dấu mốc LR-1 khỏi Database chính
+
+`lr_schema_migrations` không được Backend sử dụng. Sau khi đã lưu trạng thái `LR1_RESERVED_COPIES` trong tài liệu Project, có thể bỏ bảng phụ bằng lệnh dưới đây khi kết nối đúng schema chính. Lệnh chỉ xóa bảng ghi nhận phiên bản migration, không xóa dữ liệu nghiệp vụ:
+
+```sql
+DROP TABLE IF EXISTS library_db1.lr_schema_migrations;
+```
+
+Sau đó kiểm tra tổng số bảng và đảm bảo `lr_schema_migrations` không còn trong `information_schema.tables`. Không chạy `lr1-reservation-inventory.sql` lại; script cũ sẽ tạo lại bảng dấu mốc rồi có thể trừ tồn kho lần nữa.
 
 Hai migration ngày 21/11/2026 chỉ được chuẩn bị trong Project, **chưa chạy trên MySQL live**:
 

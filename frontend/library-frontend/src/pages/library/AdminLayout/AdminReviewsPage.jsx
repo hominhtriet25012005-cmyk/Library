@@ -129,7 +129,12 @@ const AdminReviewsPage = () => {
   };
 
   const summary = useAdminSummary(result);
-  const stats = summary.data?.reviews ?? {"totalCount":"—","activeCount":"—","hiddenCount":"—","avgRating":"—"};
+  const stats = summary.data?.reviews ?? {
+    totalCount: "—",
+    activeCount: "—",
+    hiddenCount: "—",
+    avgRating: "—",
+  };
 
   return (
     <Box
@@ -176,7 +181,7 @@ const AdminReviewsPage = () => {
       )}
 
       {/* Thẻ thống kê */}
-      <Typography variant="caption">Thống kê toàn hệ thống</Typography>
+
       {summary.error && <Alert severity="error">{summary.error}</Alert>}
       <StatCardGrid columns={{ xs: 1, sm: 2, lg: 4 }} sx={{ mb: 3 }}>
         <StatCard
@@ -267,8 +272,7 @@ const AdminReviewsPage = () => {
         <Table sx={{ minWidth: 850 }}>
           <TableHead
             sx={{
-              bgcolor: () =>
-                "#f8fafc",
+              bgcolor: () => "#f8fafc",
             }}
           >
             <TableRow>
@@ -428,11 +432,9 @@ const AdminReviewsPage = () => {
                           onClick={() => setSelected(entry)}
                           sx={{
                             color: "primary.main",
-                            bgcolor: () =>
-                              "rgba(23,105,255,0.06)",
+                            bgcolor: () => "rgba(23,105,255,0.06)",
                             "&:hover": {
-                              bgcolor: () =>
-                                "rgba(23,105,255,0.12)",
+                              bgcolor: () => "rgba(23,105,255,0.12)",
                             },
                           }}
                         >
@@ -450,11 +452,9 @@ const AdminReviewsPage = () => {
                             }}
                             sx={{
                               color: "error.main",
-                              bgcolor: () =>
-                                "rgba(239,68,68,0.06)",
+                              bgcolor: () => "rgba(239,68,68,0.06)",
                               "&:hover": {
-                                bgcolor: () =>
-                                  "rgba(239,68,68,0.12)",
+                                bgcolor: () => "rgba(239,68,68,0.12)",
                               },
                             }}
                           >
@@ -521,8 +521,7 @@ const AdminReviewsPage = () => {
               <Box
                 sx={{
                   p: 2,
-                  bgcolor: () =>
-                    "#f8fafc",
+                  bgcolor: () => "#f8fafc",
                   borderRadius: 2.5,
                   border: 1,
                   borderColor: "divider",

@@ -39,6 +39,14 @@ public class NotificationPublisherImpl implements NotificationPublisher {
             String sourceType,
             Long sourceId,
             String occurrenceKey) {
+        publishInternal(recipientUserId, createdByUserId, eventType, title, message,
+                actionUrl, sourceType, sourceId, occurrenceKey, true);
+    }
+
+    private void publishInternal(Long recipientUserId, Long createdByUserId,
+            NotificationEventType eventType, String title, String message,
+            String actionUrl, String sourceType, Long sourceId, String occurrenceKey,
+            boolean enqueueEmail) {
         validateBusinessNotification(
                 recipientUserId, eventType, title, message, actionUrl, sourceType, sourceId);
         String deduplicationKey = businessDeduplicationKey(
@@ -54,9 +62,24 @@ public class NotificationPublisherImpl implements NotificationPublisher {
                 sourceId,
                 null,
                 deduplicationKey);
-        if (inserted > 0) {
+        if (inserted > 0 && enqueueEmail) {
             notificationRepository.findByDeduplicationKey(deduplicationKey)
                     .ifPresent(notification -> emailOutboxEnqueueService.enqueueNotification(notification, false));
+        }
+    }
+
+    @Override
+    @Transactional
+    // Dùng cùng khóa chống trùng với thông báo nghiệp vụ, chỉ lưu để hiển thị trên website.
+    public void publishInAppToRole(UserRole role, Long createdByUserId,
+            NotificationEventType eventType, String title, String message,
+            String actionUrl, String sourceType, Long sourceId, String occurrenceKey) {
+        if (role == null) {
+            throw new IllegalArgumentException("Vai trò người nhận thông báo là bắt buộc.");
+        }
+        for (Long recipientId : userRepository.findIdsByRole(role)) {
+            publishInternal(recipientId, createdByUserId, eventType, title, message,
+                    actionUrl, sourceType, sourceId, occurrenceKey, false);
         }
     }
 
