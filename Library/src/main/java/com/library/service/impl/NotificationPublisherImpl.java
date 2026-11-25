@@ -28,6 +28,7 @@ public class NotificationPublisherImpl implements NotificationPublisher {
 
     @Override
     @Transactional
+    // Tạo thông báo cho người nhận và, nếu được bật, xếp email tương ứng vào hàng chờ.
     public void publish(
             Long recipientUserId,
             Long createdByUserId,
@@ -61,6 +62,7 @@ public class NotificationPublisherImpl implements NotificationPublisher {
 
     @Override
     @Transactional
+    // Tạo thông báo cho các tài khoản thuộc vai trò được chỉ định.
     public void publishToRole(
             UserRole role,
             Long createdByUserId,
@@ -82,6 +84,7 @@ public class NotificationPublisherImpl implements NotificationPublisher {
 
     @Override
     @Transactional
+    // Gửi thông báo chung đến nhóm người dùng đủ điều kiện và trả về số người nhận.
     public int publishGeneralAnnouncement(
             Long adminUserId,
             String requestKey,
@@ -134,6 +137,7 @@ public class NotificationPublisherImpl implements NotificationPublisher {
         return Math.toIntExact(notificationRepository.countByBatchKey(batchKey));
     }
 
+    // Kiểm tra dữ liệu bắt buộc của một thông báo nghiệp vụ.
     private void validateBusinessNotification(
             Long recipientUserId,
             NotificationEventType eventType,
@@ -156,6 +160,7 @@ public class NotificationPublisherImpl implements NotificationPublisher {
         }
     }
 
+    // Tạo khóa chống lặp cho thông báo phát sinh từ một sự kiện nghiệp vụ.
     private String businessDeduplicationKey(
             NotificationEventType eventType,
             String sourceType,
@@ -173,6 +178,7 @@ public class NotificationPublisherImpl implements NotificationPublisher {
         return limitKey(key.toString());
     }
 
+    // Kiểm tra nội dung bắt buộc và giới hạn độ dài của nội dung.
     private String requireText(String value, int maxLength, String fieldName) {
         if (value == null || value.isBlank()) {
             throw new IllegalArgumentException(fieldName + " là bắt buộc.");
@@ -184,6 +190,7 @@ public class NotificationPublisherImpl implements NotificationPublisher {
         return normalized;
     }
 
+    // Chuẩn hóa đường dẫn thao tác và chỉ chấp nhận đường dẫn nội bộ.
     private String normalizeActionUrl(String actionUrl) {
         if (actionUrl == null || actionUrl.isBlank()) {
             return null;
@@ -199,6 +206,7 @@ public class NotificationPublisherImpl implements NotificationPublisher {
         return normalized;
     }
 
+    // Giới hạn độ dài khóa chống trùng theo quy định lưu trữ.
     private String limitKey(String key) {
         if (key.length() > MAX_KEY_LENGTH) {
             throw new IllegalArgumentException("Khóa chống trùng thông báo vượt quá 191 ký tự.");

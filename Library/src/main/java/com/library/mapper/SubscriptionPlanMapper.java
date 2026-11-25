@@ -9,6 +9,7 @@ import java.util.Locale;
 @Component
 public class SubscriptionPlanMapper {
 
+    // Chuyển gói thành viên trong cơ sở dữ liệu thành dữ liệu trả về cho giao diện.
     public SubscriptionPlanDTO toDTO(SubscriptionPlan plan) {
         if (plan == null) {
             return null;
@@ -37,13 +38,14 @@ public class SubscriptionPlanMapper {
         return dto;
     }
 
+    // Tạo gói thành viên mới từ dữ liệu nhận được và kiểm tra giá, loại tiền.
     public SubscriptionPlan toEntity(SubscriptionPlanDTO dto) {
         if (dto == null) {
             return null;
         }
 
         SubscriptionPlan plan = new SubscriptionPlan();
-        // New entities must use database-generated IDs, never client-supplied IDs.
+        // Mã định danh do cơ sở dữ liệu tạo; không lấy mã do phía giao diện gửi lên.
         plan.setPlanCode(dto.getPlanCode());
         plan.setName(dto.getName());
         plan.setDescription(dto.getDescription());
@@ -63,13 +65,13 @@ public class SubscriptionPlanMapper {
         return plan;
     }
 
-    /** Cập nhật entity gói thành viên từ DTO. */
+    /** Cập nhật thông tin được phép sửa của gói thành viên từ dữ liệu giao diện. */
     public void updateEntity(SubscriptionPlan plan, SubscriptionPlanDTO dto) {
         if (plan == null || dto == null) {
             return;
         }
 
-        // Không đổi ID; mã gói được giữ ổn định sau khi tạo.
+        // Giữ nguyên mã định danh và mã gói sau khi gói đã được tạo.
         if (dto.getName() != null) {
             plan.setName(dto.getName());
         }
@@ -92,7 +94,7 @@ public class SubscriptionPlanMapper {
         if (dto.getDisplayOrder() != null) {
             plan.setDisplayOrder(dto.getDisplayOrder());
         }
-        // Plan visibility is not editable in V1; preserve its current state.
+        // Không cho thay đổi trạng thái mở bán tại đây; giữ nguyên trạng thái hiện tại.
         if (dto.getIsFeatured() != null) {
             plan.setIsFeatured(dto.getIsFeatured());
         }
@@ -100,6 +102,7 @@ public class SubscriptionPlanMapper {
         plan.setAdminNotes(dto.getAdminNotes());
     }
 
+    // Chuẩn hóa loại tiền về chữ in hoa và chỉ chấp nhận đồng Việt Nam.
     private String normalizeCurrency(String currency) {
         String normalized = currency == null || currency.isBlank()
                 ? "VND"
@@ -112,6 +115,7 @@ public class SubscriptionPlanMapper {
         return normalized;
     }
 
+    // Kiểm tra giá là số nguyên VND dương và không vượt giới hạn cho phép.
     private java.math.BigDecimal validatePrice(java.math.BigDecimal price) {
         if (price == null || price.signum() <= 0 || price.compareTo(new java.math.BigDecimal("99999999")) > 0
                 || price.stripTrailingZeros().scale() > 0) {

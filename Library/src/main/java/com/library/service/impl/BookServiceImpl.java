@@ -35,6 +35,7 @@ public class BookServiceImpl implements BookService {
     private final BookMapper bookMapper;
 
     @Override
+    // Kiểm tra dữ liệu và ISBN, tạo đầu sách mới rồi trả thông tin sách.
     public BookDTO createBook(BookDTO bookDTO) throws BookException {
 
         validatePublicationInput(bookDTO);
@@ -66,6 +67,7 @@ public class BookServiceImpl implements BookService {
 
     @Override
     @Transactional(rollbackFor = BookException.class)
+    // Tạo lần lượt nhiều đầu sách trong cùng một giao dịch.
     public List<BookDTO> createBooksBulk(List<BookDTO> bookDTOs) throws BookException {
 
         List<BookDTO> createdBooks=new ArrayList<>();
@@ -77,6 +79,7 @@ public class BookServiceImpl implements BookService {
     }
 
     @Override
+    // Lấy thông tin đầu sách theo mã.
     public BookDTO getBookById(Long bookId) throws BookException {
         Book book= bookRepository.findById(bookId)
                 .orElseThrow(()-> new BookException("Không tìm thấy sách!"));
@@ -84,6 +87,7 @@ public class BookServiceImpl implements BookService {
     }
 
     @Override
+    // Lấy thông tin đầu sách theo mã ISBN.
     public BookDTO getBookByISBN(String isbn) throws BookException {
         Book book= bookRepository.findByIsbn(isbn)
                 .orElseThrow(()-> new BookException("Không tìm thấy sách!"));
@@ -92,6 +96,7 @@ public class BookServiceImpl implements BookService {
 
     @Override
     @Transactional(rollbackFor = BookException.class)
+    // Kiểm tra và cập nhật thông tin đầu sách, đồng thời giữ đúng số bản đang không sẵn.
     public BookDTO updateBook(Long bookId, BookDTO bookDTO) throws BookException {
         validatePublicationInput(bookDTO);
         String requestedIsbn = normalizeIsbn(bookDTO.getIsbn());
@@ -116,6 +121,7 @@ public class BookServiceImpl implements BookService {
         return bookMapper.toDTO(savedBook);
     }
 
+    // Bảo đảm chỉ nhập ngày xuất bản đầy đủ hoặc năm xuất bản và giá trị năm hợp lệ.
     private void validatePublicationInput(BookDTO bookDTO) throws BookException {
         if (bookDTO.getPublicationDate() != null && bookDTO.getPublicationYear() != null) {
             throw new BookException("Chỉ nhập ngày xuất bản đầy đủ hoặc năm xuất bản, không nhập đồng thời cả hai.");
@@ -126,6 +132,7 @@ public class BookServiceImpl implements BookService {
         }
     }
 
+    // Chuẩn hóa ISBN bằng cách bỏ khoảng trắng thừa và đổi chuỗi rỗng thành không có giá trị.
     private String normalizeIsbn(String isbn) {
         if (isbn == null) {
             return null;
@@ -134,6 +141,7 @@ public class BookServiceImpl implements BookService {
         return normalized.isEmpty() ? null : normalized;
     }
 
+    // Giữ nguyên ISBN đã được ghi nhận hoặc kiểm tra trùng trước khi gán ISBN mới.
     private void applyIsbnUpdate(Book existingBook, String requestedIsbn) throws BookException {
         String currentIsbn = normalizeIsbn(existingBook.getIsbn());
         if (currentIsbn != null) {
@@ -153,12 +161,14 @@ public class BookServiceImpl implements BookService {
 
     @Override
     @Transactional(rollbackFor = BookException.class)
+    // Ẩn đầu sách khỏi danh mục bằng cách chuyển trạng thái hoạt động sang tắt.
     public void deleteBook(Long bookId) throws BookException {
         setBookActive(bookId, false);
     }
 
     @Override
     @Transactional(rollbackFor = BookException.class)
+    // Bật hoặc tắt trạng thái hoạt động của đầu sách.
     public BookDTO setBookActive(Long bookId, boolean active) throws BookException {
         Book existingBook = bookRepository.findLockedById(bookId).orElseThrow(
                 () -> new BookException("Không tìm thấy sách!")
@@ -169,6 +179,7 @@ public class BookServiceImpl implements BookService {
 
     @Override
     @Transactional(rollbackFor = BookException.class)
+    // Xóa hẳn đầu sách nếu không có dữ liệu nghiệp vụ đang tham chiếu.
     public void hardDeleteBook(Long bookId) throws BookException {
         Book existingBook = bookRepository.findById(bookId).orElseThrow(
                 () -> new BookException("Không tìm thấy sách!")
@@ -185,6 +196,7 @@ public class BookServiceImpl implements BookService {
     }
 
     @Override
+    // Tìm danh mục sách công khai theo từ khóa, chủ đề, tình trạng bản sách và phân trang.
     public PageResponse<BookDTO> searchBooksWithFilters(BookSearchRequest searchRequest) {
         if (searchRequest == null) {
             searchRequest = new BookSearchRequest();
@@ -205,6 +217,7 @@ public class BookServiceImpl implements BookService {
     }
 
     @Override
+    // Tìm sách cho màn hình quản trị theo bộ lọc, kể cả trạng thái hoạt động.
     public PageResponse<BookDTO> searchBooksForAdmin(BookSearchRequest searchRequest) {
         if (searchRequest == null) {
             searchRequest = new BookSearchRequest();
@@ -222,17 +235,20 @@ public class BookServiceImpl implements BookService {
     }
 
     @Override
+    // Đếm tổng số đầu sách đang hoạt động.
     public long getTotalActiveBooks() {
 
         return bookRepository.countByActiveTrue();
     }
 
     @Override
+    // Đếm số đầu sách đang hoạt động có bản sẵn để mượn.
     public long getTotalAvailableBooks() {
 
         return bookRepository.countAvailableBooks();
     }
 
+    // Kiểm tra thông số trang, trường sắp xếp và chiều sắp xếp trước khi truy vấn.
     private Pageable createPageable(Integer page, Integer size, String sortBy, String sortDirection) {
         PaginationRules.validatePageAndSize(page, size);
         String field = PaginationRules.validatedSortField(sortBy, "createdAt", BOOK_SORT_FIELDS);
@@ -240,6 +256,7 @@ public class BookServiceImpl implements BookService {
         return PageRequest.of(page, size, Sort.by(direction, field));
     }
 
+    // Chuyển trang kết quả đầu sách thành DTO và thông tin phân trang trả về.
     private PageResponse<BookDTO> convertToPageResponse(Page<Book> books){
         List<BookDTO> bookDTOS=books.getContent()
                 .stream()

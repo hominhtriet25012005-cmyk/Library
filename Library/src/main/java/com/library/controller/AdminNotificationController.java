@@ -23,6 +23,7 @@ public class AdminNotificationController {
     private final UserRepository userRepository;
     private final UserService userService;
 
+    // Tạo thông báo chung cho bạn đọc; email chỉ được xếp hàng nếu quản trị viên chọn gửi.
     @PostMapping("/announcements")
     public ResponseEntity<GeneralNotificationResponse> createAnnouncement(
             @Valid @RequestBody CreateGeneralNotificationRequest request) {

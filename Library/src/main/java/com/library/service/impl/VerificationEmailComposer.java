@@ -19,6 +19,7 @@ public class VerificationEmailComposer {
     @Value("${app.frontend-url:http://localhost:5173}")
     private String frontendUrl;
 
+    // Tạo nội dung email xác minh từ dữ liệu email đang nằm trong hàng chờ.
     public String bodyFor(EmailOutbox outbox) {
         if (outbox.getEventType() != NotificationEventType.EMAIL_VERIFICATION) {
             return outbox.getBodyHtml();

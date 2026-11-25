@@ -19,6 +19,7 @@ public class GenreController {
 
     private final GenreService genreService;
 
+    // Tạo chủ đề kinh sách mới.
     @PostMapping("/create")
     public ResponseEntity<GenreDTO> addGenre(@Valid @RequestBody GenreDTO genre) throws GenreException {
         GenreDTO createdGenre=genreService.createGenre(genre);
@@ -26,6 +27,7 @@ public class GenreController {
         return ResponseEntity.ok(createdGenre);
     }
 
+    // Lấy danh sách chủ đề đang được sử dụng trong thư viện.
     @GetMapping()
     public ResponseEntity<?> getAllGenres() {
         List<GenreDTO> genres=genreService.getAllGenres();
@@ -33,6 +35,7 @@ public class GenreController {
         return ResponseEntity.ok(genres);
     }
 
+    // Lấy thông tin một chủ đề theo mã.
     @GetMapping("/{genreId}")
     public ResponseEntity<?> getGenreById(
             @PathVariable("genreId") Long genreId
@@ -42,6 +45,7 @@ public class GenreController {
         return ResponseEntity.ok(genres);
     }
 
+    // Cập nhật tên, mô tả hoặc thông tin khác của chủ đề.
     @PutMapping("/{genreId}")
     public ResponseEntity<?> updateGenre(
             @PathVariable("genreId") Long genreId,
@@ -52,6 +56,7 @@ public class GenreController {
         return ResponseEntity.ok(genres);
     }
 
+    // Ngừng hoạt động chủ đề nhưng vẫn giữ dữ liệu liên quan.
     @DeleteMapping("/{genreId}")
     public ResponseEntity<?> deleteGenre(
             @PathVariable("genreId") Long genreId
@@ -62,6 +67,7 @@ public class GenreController {
         return ResponseEntity.ok(response);
     }
 
+    // Xóa vĩnh viễn chủ đề khi không còn dữ liệu phụ thuộc.
     @DeleteMapping("/{genreId}/hard")
     public ResponseEntity<?> hardDeleteGenre(
             @PathVariable("genreId") Long genreId
@@ -72,7 +78,7 @@ public class GenreController {
         return ResponseEntity.ok(response);
     }
 
-    // Thể loại sách cấp cha (thể loại gốc).
+    // Lấy các chủ đề cấp cao nhất, không có chủ đề cha.
     @GetMapping("/top-level")
     public ResponseEntity<?> getTopLevelGenres() {
         List<GenreDTO> genres = genreService.getTopLevelGenres();
@@ -80,6 +86,7 @@ public class GenreController {
         return ResponseEntity.ok(genres);
     }
 
+    // Đếm số chủ đề đang hoạt động.
     @GetMapping("/count")
     public ResponseEntity<?> getTotalActiveGenres() {
         Long genres = genreService.getTotalActiveGenres();
@@ -87,6 +94,7 @@ public class GenreController {
         return ResponseEntity.ok(genres);
     }
 
+    // Đếm số đầu sách thuộc một chủ đề.
     @GetMapping("/{id}/book-count")
     public ResponseEntity<?> getBookCountByGenres(
             @PathVariable Long id

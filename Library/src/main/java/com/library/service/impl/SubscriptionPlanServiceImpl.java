@@ -26,6 +26,7 @@ public class SubscriptionPlanServiceImpl implements SubscriptionPlanService {
     private final SubscriptionPlanRepository subscriptionPlanRepository;
 
     @Override
+    // Kiểm tra dữ liệu và tạo gói thành viên mới.
     public SubscriptionPlanDTO createSubscriptionPlan(SubscriptionPlanDTO planDTO) {
 
         if (planDTO.getId() != null) {
@@ -39,7 +40,7 @@ public class SubscriptionPlanServiceImpl implements SubscriptionPlanService {
             );
         }
         SubscriptionPlan plan = planMapper.toEntity(planDTO);
-        // V1 does not expose a stop-selling control; new plans are always listed.
+        // Phiên bản hiện tại chưa có thao tác ngừng bán; gói mới được bật trạng thái hoạt động.
         plan.setIsActive(true);
 
         User currentUser = userService.getCurrentUser();
@@ -51,6 +52,7 @@ public class SubscriptionPlanServiceImpl implements SubscriptionPlanService {
     }
 
     @Override
+    // Cập nhật gói thành viên sau khi kiểm tra giá và các giới hạn.
     public SubscriptionPlanDTO updateSubscriptionPlan(Long planId, SubscriptionPlanDTO planDTO) {
         SubscriptionPlan existingPlan = planRepository.findById(planId).orElseThrow(
                 () -> new ResourceNotFoundException("SUBSCRIPTION_PLAN_NOT_FOUND", "Không tìm thấy gói dịch vụ!")
@@ -65,6 +67,7 @@ public class SubscriptionPlanServiceImpl implements SubscriptionPlanService {
 
     @Override
     @Transactional
+    // Xóa gói nếu chưa có đăng ký sử dụng; nếu không thì từ chối xóa.
     public boolean deleteSubscriptionPlan(Long planId) {
         SubscriptionPlan existingPlan = planRepository.findById(planId).orElseThrow(
                 () -> new ResourceNotFoundException("SUBSCRIPTION_PLAN_NOT_FOUND", "Không tìm thấy gói dịch vụ!")
@@ -82,6 +85,7 @@ public class SubscriptionPlanServiceImpl implements SubscriptionPlanService {
     }
 
     @Override
+    // Lấy toàn bộ gói thành viên cho quản trị viên.
     public List<SubscriptionPlanDTO> getAllSubscriptionPlan() {
         List<SubscriptionPlan> planList = planRepository.findAllPlans();
 
@@ -91,6 +95,7 @@ public class SubscriptionPlanServiceImpl implements SubscriptionPlanService {
     }
 
     @Override
+    // Lấy các gói thành viên đang mở đăng ký.
     public List<SubscriptionPlanDTO> getAvailableSubscriptionPlans() {
         return planRepository.findSellingPlans().stream().map(planMapper::toDTO).map(plan -> {
             plan.setAdminNotes(null);
@@ -102,6 +107,7 @@ public class SubscriptionPlanServiceImpl implements SubscriptionPlanService {
 
 
     @Override
+    // Tìm gói thành viên theo mã gói.
     public SubscriptionPlan getBySubscriptionPlanCode(String subscriptionPlanCode) {
         SubscriptionPlan plan = subscriptionPlanRepository.findByPlanCode(subscriptionPlanCode);
         if (plan == null) {

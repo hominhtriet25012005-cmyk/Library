@@ -61,7 +61,7 @@ public class AuthServiceImpl implements AuthService {
         this.emailVerificationService = emailVerificationService;
     }
 
-    /** Compatibility constructor retained for callers that only exercise local authentication. */
+    /** Hàm khởi tạo tương thích, dùng cho các nơi chỉ cần kiểm thử xác thực cục bộ. */
     public AuthServiceImpl(
             UserRepository userRepository,
             PasswordEncoder passwordEncoder,
@@ -76,6 +76,7 @@ public class AuthServiceImpl implements AuthService {
 
 
     @Override
+    // Đăng nhập, tạo JWT, cập nhật lần đăng nhập gần nhất và trả thông tin tài khoản.
     public AuthResponse login(String username, String password) throws UserException {
 
         // Bước 1: Kiểm tra email + password
@@ -107,6 +108,7 @@ public class AuthServiceImpl implements AuthService {
         return response;
     }
 
+    // Đối chiếu email và mật khẩu với tài khoản đã lưu; từ chối nếu thông tin không khớp.
     private Authentication authenticate(String username, String password) {
         UserDetails userDetails;
         try {
@@ -134,6 +136,7 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     @org.springframework.transaction.annotation.Transactional(rollbackFor = Exception.class)
+    // Tạo tài khoản bạn đọc mới, mã hóa mật khẩu, gửi yêu cầu xác minh email và cấp phiên đăng nhập.
     public AuthResponse signup(UserDTO req) throws UserException {
         User user = userRepository.findByEmail(req.getEmail()); // Kiểm tra xem email đã tồn tại trong database chưa
 
@@ -188,6 +191,7 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     @org.springframework.transaction.annotation.Transactional(rollbackFor = Exception.class)
+    // Tạo mã đặt lại mật khẩu có thời hạn và gửi liên kết đến email của tài khoản.
     public void createPasswordResetToken(String email) throws UserException {
 
         User user = userRepository.findByEmailForUpdate(email).orElse(null);
@@ -219,6 +223,7 @@ public class AuthServiceImpl implements AuthService {
 
     @org.springframework.transaction.annotation.Transactional(
             rollbackFor = Exception.class, noRollbackFor = UserException.class)
+    // Kiểm tra mã đặt lại còn hiệu lực, cập nhật mật khẩu đã mã hóa và xóa mã đã dùng.
     public void resetPassword(String token, String newPassword) throws UserException {
         if (token == null || token.isBlank() || newPassword == null || newPassword.isBlank()) {
             throw new UserException("Mã đặt lại mật khẩu và mật khẩu mới là bắt buộc.");

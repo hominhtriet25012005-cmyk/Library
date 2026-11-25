@@ -7,6 +7,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class PaymentMapper {
 
+    // Chuyển giao dịch thanh toán thành dữ liệu phản hồi, chỉ gồm thông tin an toàn cần thiết.
     public PaymentDTO toDTO(Payment payment) {
 
         if (payment == null) {
@@ -25,7 +26,7 @@ public class PaymentMapper {
         if (payment.getBookLoan() != null) dto.setBookLoanId(payment.getBookLoan().getId());
         if (payment.getFine() != null) dto.setFineId(payment.getFine().getId());
 
-        // Thông tin đăng ký
+        // Mã gói thành viên liên quan, nếu giao dịch dùng để đăng ký gói.
         if (payment.getSubscription() != null) {
             dto.setSubscriptionId(payment.getSubscription().getId());
         }
@@ -39,7 +40,7 @@ public class PaymentMapper {
         dto.setGatewayPaymentId(payment.getGatewayPaymentId());
         dto.setGatewayOrderId(payment.getGatewayOrderId());
 
-        // Người dùng API không cần đến các cổng (gateway signatures).
+        // Không đưa chữ ký xác thực của cổng thanh toán vào dữ liệu trả về.
         dto.setDescription(payment.getDescription());
         dto.setFailureReason(payment.getFailureReason());
         dto.setInitiatedAt(payment.getInitiatedAt());

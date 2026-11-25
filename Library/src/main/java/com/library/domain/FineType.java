@@ -1,21 +1,17 @@
 package com.library.domain;
 
+/** Nguyên nhân hoặc nhóm phí của một khoản phạt. */
 public enum FineType {
 
+    /** Phạt do trả sách sau hạn. */
     OVERDUE,
 
-    /**
-     * Tiền phạt đối với sách bị hư hại
-     */
+    /** Phạt do sách bị hư hại khi được trả. */
     DAMAGE,
 
-    /**
-     * Tiền phạt đối với sách bị mất (chi phí thay thế)
-     */
+    /** Khoản bồi hoàn do sách bị mất. */
     LOSS,
 
-    /**
-     * Phí xử lý hoặc phí hành chính
-     */
+    /** Phí xử lý nghiệp vụ hoặc phí hành chính nếu được áp dụng. */
     PROCESSING
 }

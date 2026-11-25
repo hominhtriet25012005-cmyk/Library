@@ -22,6 +22,7 @@ import java.util.Iterator;
 import java.util.Locale;
 import java.util.UUID;
 
+/** Lưu ảnh bìa sách an toàn trên máy chủ và cung cấp tệp ảnh qua đường dẫn công khai. */
 @Service
 public class BookCoverStorageService {
     public static final long MAX_FILE_SIZE = 5L * 1024 * 1024;
@@ -32,6 +33,7 @@ public class BookCoverStorageService {
     private final Path storageDirectory;
     private final String publicBaseUrl;
 
+    // Chuẩn hóa thư mục lưu ảnh và địa chỉ gốc dùng để tạo liên kết ảnh.
     public BookCoverStorageService(
             @Value("${app.storage.book-covers-dir:uploads/book-covers}") String storageDirectory,
             @Value("${app.storage.public-base-url:http://localhost:8000}") String publicBaseUrl) {
@@ -39,6 +41,7 @@ public class BookCoverStorageService {
         this.publicBaseUrl = publicBaseUrl == null ? "" : publicBaseUrl.replaceAll("/+$", "");
     }
 
+    // Kiểm tra ảnh tải lên, lưu tệp hợp lệ và trả thông tin cùng đường dẫn ảnh.
     public BookCoverUploadResponse store(MultipartFile file) {
         if (file == null || file.isEmpty()) {
             throw new InvalidBookCoverException("Vui lòng chọn ảnh bìa để tải lên.");
@@ -77,6 +80,7 @@ public class BookCoverStorageService {
         return new BookCoverUploadResponse(imageUrl, filename, contentType, bytes.length);
     }
 
+    // Tìm và trả về tài nguyên ảnh theo tên tệp đã lưu hợp lệ.
     public Resource load(String filename) {
         if (filename == null || !filename.matches(STORED_FILENAME_PATTERN)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy ảnh bìa.");
@@ -93,6 +97,7 @@ public class BookCoverStorageService {
         }
     }
 
+    // Xác định định dạng ảnh từ nội dung thực và kiểm tra cấu trúc cùng kích thước ảnh.
     private String detectAndValidateImage(byte[] bytes) {
         String contentType;
         if (hasPngSignature(bytes)) {
@@ -133,6 +138,7 @@ public class BookCoverStorageService {
         return contentType;
     }
 
+    // Kiểm tra các byte đầu tệp có khớp dấu nhận dạng PNG hay không.
     private boolean hasPngSignature(byte[] bytes) {
         byte[] signature = {(byte) 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A};
         if (bytes.length < signature.length) return false;
@@ -142,6 +148,7 @@ public class BookCoverStorageService {
         return true;
     }
 
+    // Kiểm tra các byte đầu tệp có khớp dấu nhận dạng JPEG hay không.
     private boolean hasJpegSignature(byte[] bytes) {
         return bytes.length >= 3
                 && (bytes[0] & 0xFF) == 0xFF
@@ -149,6 +156,7 @@ public class BookCoverStorageService {
                 && (bytes[2] & 0xFF) == 0xFF;
     }
 
+    // Trả về kiểu nội dung HTTP tương ứng với phần mở rộng ảnh.
     public String mediaTypeFor(String filename) {
         return filename.toLowerCase(Locale.ROOT).endsWith(".png") ? "image/png" : "image/jpeg";
     }

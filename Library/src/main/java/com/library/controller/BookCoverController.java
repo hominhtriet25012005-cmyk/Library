@@ -18,6 +18,7 @@ public class BookCoverController {
 
     private final BookCoverStorageService storageService;
 
+    // Đọc và trả về tệp ảnh bìa theo tên tệp để giao diện hiển thị.
     @GetMapping("/api/book-covers/{filename}")
     public ResponseEntity<Resource> getCover(@PathVariable String filename) {
         Resource image = storageService.load(filename);

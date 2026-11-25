@@ -51,6 +51,7 @@ public class ReservationServiceImpl implements ReservationService {
     @jakarta.persistence.PersistenceContext
     private jakarta.persistence.EntityManager entityManager;
 
+    // Bảo đảm người thao tác là chủ sở hữu yêu cầu hoặc quản trị viên.
     private void requireOwnerOrAdmin(Long ownerId) throws Exception {
         User actor = userService.getCurrentUser();
         if (actor.getRole() != UserRole.ROLE_ADMIN && !actor.getId().equals(ownerId)) {
@@ -58,6 +59,7 @@ public class ReservationServiceImpl implements ReservationService {
         }
     }
 
+    // Bảo đảm tài khoản hiện tại có quyền quản trị viên.
     private void requireAdmin() {
         try {
             if (userService.getCurrentUser().getRole() != UserRole.ROLE_ADMIN) {
@@ -70,7 +72,7 @@ public class ReservationServiceImpl implements ReservationService {
         }
     }
 
-    // Same lock order as checkout: borrower, then book. All queue mutations lock the book.
+    // Khóa người mượn trước rồi khóa đầu sách, giống quy trình giao sách; mọi thay đổi hàng chờ đều khóa đầu sách.
     private Book lockBook(Long userId, Long bookId) throws ReservationException {
         userRepository.findLockedById(userId).orElseThrow(() -> new ReservationException("Không tìm thấy người dùng."));
         Book book = bookRepository.findLockedById(bookId)
@@ -80,6 +82,7 @@ public class ReservationServiceImpl implements ReservationService {
         return book;
     }
 
+    // Tìm lượt đặt giữ và xác nhận người dùng hiện tại là chủ sở hữu.
     private Reservation ownedReservation(Long id) throws Exception {
         Reservation reservation = reservationRepository.findById(id)
                 .orElseThrow(() -> new ReservationException("Không tìm thấy lượt đặt giữ."));
@@ -90,6 +93,7 @@ public class ReservationServiceImpl implements ReservationService {
         return reservation;
     }
 
+    // Cập nhật thứ tự cho các lượt đặt giữ còn hiệu lực của đầu sách.
     private void reorderQueue(Long bookId) {
         int position = 1;
         for (Reservation queued : reservationRepository.findActiveQueue(bookId)) {
@@ -100,6 +104,7 @@ public class ReservationServiceImpl implements ReservationService {
     int MAX_RESERVATIONS = 5;
 
     @Override
+    // Tạo yêu cầu đặt giữ theo tài khoản đang đăng nhập.
     public ReservationDTO createReservation(ReservationRequest reservationRequest) throws Exception {
 
         User user = userService.getCurrentUser();
@@ -108,6 +113,7 @@ public class ReservationServiceImpl implements ReservationService {
     }
 
     @Override
+    // Kiểm tra điều kiện và tạo yêu cầu đặt giữ cho người dùng được chỉ định.
     public ReservationDTO createReservationForUser(
             ReservationRequest reservationRequest, Long userId) throws Exception {
 
@@ -118,21 +124,21 @@ public class ReservationServiceImpl implements ReservationService {
             throw new ReservationException("Bạn đang mượn cuốn sách này.");
         }
 
-        // 1. validate user exist
+        // 1. Xác nhận người dùng tồn tại.
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ReservationException("Không tìm thấy người dùng."));
 
-        // 2. validate book exist
+        // 2. Đầu sách đã được tìm và khóa ở bước trên; kiểm tra sách vẫn đang hoạt động.
         if (!Boolean.TRUE.equals(book.getActive())) {
             throw new ReservationException("Sách hiện không hoạt động.");
         }
 
-        // 3.
+        // 3. Không cho tạo thêm yêu cầu nếu người dùng đã có lượt đặt giữ đang hiệu lực.
         if (reservationRepository.hasActiveReservation(userId, book.getId())) {
             throw new ReservationException("Bạn đã đặt giữ cuốn sách này.");
         }
 
-        // A reservation is a queued borrowing request; only eligible borrowers may join the queue.
+        // Đặt giữ là yêu cầu mượn theo hàng chờ; chỉ người đủ điều kiện mượn mới được tham gia.
         try {
             var membership = subscriptionService.getUsersActiveSubscription(userId);
             long occupied = bookLoanRepository.countActiveBookLoansByUser(userId)
@@ -148,7 +154,7 @@ public class ReservationServiceImpl implements ReservationService {
                     "Bạn cần có gói thành viên đang hoạt động để đặt giữ sách.");
         }
 
-        // 5. check user's active reservation limit
+        // 5. Kiểm tra giới hạn số lượt đặt giữ đang hoạt động của người dùng.
         long activeReservations = reservationRepository
                 .countActiveReservationsByUser(userId);
 
@@ -156,7 +162,7 @@ public class ReservationServiceImpl implements ReservationService {
             throw new ReservationException("Bạn đã đạt giới hạn " + MAX_RESERVATIONS + " lượt đặt giữ.");
         }
 
-        // 6. create reservation
+        // 6. Tạo lượt đặt giữ mới và xếp vào cuối hàng chờ.
         Reservation reservation = new Reservation();
         reservation.setUser(user);
         reservation.setBook(book);
@@ -186,9 +192,7 @@ public class ReservationServiceImpl implements ReservationService {
         return reservationMapper.toDTO(savedReservation);
     }
 
-    // user 5
-    // r user 4
-
+    // Hủy lượt đặt giữ và trả bản đã giữ về kho nếu người dùng đã đến lượt nhận.
     @Override
     public ReservationDTO cancelReservation(Long reservationId) throws Exception {
 
@@ -229,6 +233,7 @@ public class ReservationServiceImpl implements ReservationService {
     }
 
     @Override
+    // Admin giao sách từ lượt đặt giữ đã sẵn sàng nhận.
     public ReservationDTO fulfillReservation(Long reservationId) throws Exception {
         requireAdmin();
         User admin = userService.getCurrentUser();
@@ -251,11 +256,11 @@ public class ReservationServiceImpl implements ReservationService {
         if (maxDays == null || maxDays < 1) {
             throw new ReservationException("Giới hạn số ngày mượn theo gói thành viên không hợp lệ.");
         }
-        // Approved reservation policy; ordinary checkout defaults remain unchanged.
+        // Lượt đặt giữ áp dụng hạn mượn theo gói; hạn mặc định của luồng giao sách thông thường không đổi.
         request.setCheckoutDays(Math.min(14, maxDays));
         request.setNotes("Assign Booked by Admin");
 
-        // The copy was removed from available inventory when this request became AVAILABLE.
+        // Bản sách đã được trừ khỏi số bản sẵn có khi yêu cầu chuyển sang trạng thái sẵn sàng nhận.
         bookLoanService.checkoutReservedBookForUser(
                 reservation.getUser().getId(),
                 request
@@ -284,6 +289,7 @@ public class ReservationServiceImpl implements ReservationService {
     }
 
     @Override
+    // Lấy các lượt đặt giữ của người dùng hiện tại theo bộ lọc.
     public PageResponse<ReservationDTO> getMyReservations(ReservationSearchRequest searchRequest) throws Exception {
 
         User user = userService.getCurrentUser();
@@ -292,11 +298,13 @@ public class ReservationServiceImpl implements ReservationService {
     }
 
     @Override
+    // Tìm các lượt đặt giữ cho màn hình quản trị theo bộ lọc.
     public PageResponse<ReservationDTO> searchReservations(ReservationSearchRequest searchRequest) {
         requireAdmin();
         return queryReservations(searchRequest);
     }
 
+    // Tạo truy vấn đặt giữ theo các điều kiện và phân trang đã chọn.
     private PageResponse<ReservationDTO> queryReservations(ReservationSearchRequest searchRequest) {
         Pageable pageable = createPageable(searchRequest);
 
@@ -312,6 +320,7 @@ public class ReservationServiceImpl implements ReservationService {
         return buildPageResponse(reservationPage);
     }
 
+    // Chuyển kết quả đặt giữ sang DTO và đóng gói thông tin phân trang.
     private PageResponse<ReservationDTO> buildPageResponse(Page<Reservation> reservationPage) {
         List<ReservationDTO> dtos = reservationPage.getContent().stream()
                 .map(reservationMapper::toDTO)
@@ -328,6 +337,7 @@ public class ReservationServiceImpl implements ReservationService {
         return response;
     }
 
+    // Kiểm tra số trang, kích thước trang và thứ tự sắp xếp.
     private Pageable createPageable(ReservationSearchRequest searchRequest) {
         if (searchRequest == null || searchRequest.getPage() < 0
                 || searchRequest.getSize() < 1 || searchRequest.getSize() > 100

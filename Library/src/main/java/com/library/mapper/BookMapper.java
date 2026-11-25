@@ -14,6 +14,7 @@ public class BookMapper {
 
     private final GenreRepository genreRepository;
 
+    // Chuyển thông tin đầu sách trong cơ sở dữ liệu thành dữ liệu trả về cho giao diện.
     public BookDTO toDTO(Book book) {
         if (book == null) {
             return null;
@@ -43,6 +44,7 @@ public class BookMapper {
                 .build();
     }
 
+    // Tạo đối tượng đầu sách từ dữ liệu nhận được; tìm chủ đề theo mã và bật sách mặc định.
     public Book toEntity(BookDTO dto) throws BookException {
         if (dto == null) {
             return null;
@@ -54,7 +56,7 @@ public class BookMapper {
         book.setTitle(dto.getTitle());
         book.setAuthor(dto.getAuthor());
 
-    // Ánh xạ thể loại - lấy từ cơ sở dữ liệu sử dụng genreId
+        // Tìm chủ đề trong cơ sở dữ liệu theo mã chủ đề được gửi lên.
         if (dto.getGenreId() != null) {
             Genre genre = genreRepository.findById(dto.getGenreId())
                     .orElseThrow(() -> new BookException(
@@ -72,21 +74,22 @@ public class BookMapper {
         book.setAvailableCopies(dto.getAvailableCopies());
         book.setPrice(dto.getPrice());
         book.setCoverImageUrl(dto.getCoverImageUrl());
-        book.setActive(true); // Mặc định ở trạng thái kích hoạt
+        book.setActive(true); // Đầu sách mới mặc định được kích hoạt.
 
         return book;
         }
 
+    // Cập nhật các thông tin được phép sửa; giữ nguyên mã ISBN của đầu sách hiện có.
     public void updateEntityFromDTO(BookDTO dto, Book book) throws BookException {
         if (dto == null || book == null) {
             return;
         }
 
-        // Không nên cập nhật ISBN.
+        // Không cập nhật ISBN để giữ nguyên mã định danh của đầu sách.
         book.setTitle(dto.getTitle());
         book.setAuthor(dto.getAuthor());
 
-        // Cập nhật thể loại nếu được cung cấp
+        // Chỉ thay đổi chủ đề khi yêu cầu có gửi mã chủ đề mới.
         if (dto.getGenreId() != null) {
             Genre genre = genreRepository.findById(dto.getGenreId())
                     .orElseThrow(() -> new BookException("Thể loại ID " + dto.getGenreId() + " không tìm thấy"));

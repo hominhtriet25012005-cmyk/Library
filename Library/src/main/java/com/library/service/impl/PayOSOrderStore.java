@@ -11,7 +11,7 @@ import org.springframework.transaction.annotation.Propagation;
 import java.util.Objects;
 import java.util.UUID;
 
-/** Short database transactions only; gateway I/O happens after commit. */
+/** Chỉ thực hiện giao dịch cơ sở dữ liệu ngắn; gọi PayOS sau khi giao dịch đã lưu hoàn tất. */
 @Service
 @RequiredArgsConstructor
 public class PayOSOrderStore {
@@ -23,6 +23,7 @@ public class PayOSOrderStore {
     private jakarta.persistence.EntityManager entityManager;
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
+    // Tạo bản đăng ký chờ thanh toán cho gói thành viên đã chọn.
     public Long draftSubscription(Long planId, Long userId, String notes) {
         // Tuần tự hóa các lượt nhấp liên tiếp của người dùng này;
         // giữ các thao tác I/O cổng kết nối (gateway I/O) nằm ngoài phạm vi khóa.
@@ -63,6 +64,7 @@ public class PayOSOrderStore {
     public record Prepared(Payment payment, boolean newlyCreated) {}
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
+    // Tìm hoặc chuẩn bị giao dịch PayOS cho bản đăng ký và người dùng.
     public Prepared prepare(Long subscriptionId, Long userId) {
         users.findLockedById(userId).orElseThrow();
 
@@ -82,8 +84,8 @@ public class PayOSOrderStore {
             throw new IllegalArgumentException("Subscription is not awaiting payment");
         }
 
-        // Drafts may have been created concurrently before either payment existed.
-        // Recheck under the same account lock immediately before creating any payable order.
+        // Các bản đăng ký nháp có thể được tạo đồng thời trước khi có giao dịch thanh toán.
+        // Kiểm tra lại dưới cùng khóa tài khoản ngay trước khi tạo đơn có thể thanh toán.
         for (Payment open : payments.findOpenMembershipPaymentsForUpdate(userId)) {
             if (open.getSubscription() == null
                     || !Objects.equals(open.getSubscription().getId(), subscriptionId)) {
@@ -117,6 +119,7 @@ public class PayOSOrderStore {
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
+    // Gắn mã liên kết PayOS vào giao dịch mà không ghi đè kết quả đã chốt.
     public Payment attachLink(Long id, String linkId) {
         Payment payment = payments.findLockedById(id).orElseThrow();
 

@@ -23,11 +23,13 @@ public class LoanReminderDeliveryService {
     private final EmailService emailService;
     private static final ZoneId BUSINESS_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
 
+    // Xác định dịch vụ này có phụ trách gửi loại nhắc mượn sách được chỉ định hay không.
     public static boolean supports(NotificationEventType type) {
         return type == NotificationEventType.LOAN_DUE_SOON || type == NotificationEventType.LOAN_DUE_TODAY;
     }
 
     @Transactional
+    // Kiểm tra lượt mượn còn phù hợp rồi gửi email nhắc hạn.
     public void deliver(Long outboxId, String workerId) {
         var outbox = outboxes.findByIdAndLockedBy(outboxId, workerId).orElse(null);
         if (outbox == null || outbox.getStatus() != EmailOutboxStatus.PROCESSING) return;
@@ -39,8 +41,8 @@ public class LoanReminderDeliveryService {
         LocalDate today = LocalDate.now(BUSINESS_ZONE);
         LocalDate expectedDue = outbox.getEventType() == NotificationEventType.LOAN_DUE_SOON
                 ? today.plusDays(3) : today;
-        // The publisher includes the original due date in this immutable occurrence key.
-        // Fail closed for legacy/missing metadata rather than send an obsolete reminder.
+        // Khóa sự kiện do nơi phát thông báo tạo có chứa hạn trả ban đầu và không thay đổi.
+        // Nếu dữ liệu cũ thiếu thông tin này thì bỏ qua để tránh gửi nhắc hạn đã lỗi thời.
         String expectedKey = loan == null ? null : outbox.getEventType().name()
                 + ":BOOK_LOAN:" + loan.getId() + ":U:" + outbox.getRecipient().getId()
                 + ":DUE:" + loan.getDueDate();
@@ -53,9 +55,9 @@ public class LoanReminderDeliveryService {
             outbox.setStatus(EmailOutboxStatus.CANCELLED);
             outbox.setLastError("LOAN_REMINDER_OBSOLETE");
         } else {
-            // Hold the same loan lock used by renewal until SMTP submission finishes.
-            // A renewal committed first invalidates this reminder; a renewal arriving
-            // during submission waits and completes after this send.
+            // Giữ khóa lượt mượn giống thao tác gia hạn cho đến khi gửi email xong.
+            // Nếu gia hạn hoàn tất trước, email nhắc cũ sẽ bị bỏ qua; nếu gia hạn đến trong lúc gửi,
+            // thao tác gia hạn sẽ chờ email này gửi xong mới tiếp tục.
             emailService.sendEmail(outbox.getRecipientEmail(), outbox.getSubject(), outbox.getBodyHtml());
             outbox.setStatus(EmailOutboxStatus.SENT);
             outbox.setSentAt(LocalDateTime.now(BUSINESS_ZONE));

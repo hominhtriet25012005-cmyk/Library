@@ -43,6 +43,7 @@ public class SubscriptionImpl implements SubscriptionService {
     private final NotificationPublisher notificationPublisher;
 
     @Override
+    // Tạo yêu cầu đăng ký gói thành viên và khởi tạo thanh toán.
     public PaymentInitiateResponse subscribe(SubscriptionDTO subscriptionDTO) throws Exception {
         payOSMembership.assertAvailable();
         if (subscriptionDTO == null || subscriptionDTO.getPlanId() == null || subscriptionDTO.getId() != null) {
@@ -60,13 +61,14 @@ public class SubscriptionImpl implements SubscriptionService {
                 .subscriptionId(subscriptionId)
                 .paymentType(PaymentType.MEMBERSHIP)
                 .gateway(PaymentGateway.PAYOS)
-                // Amount/currency are read from the stored subscription, not this request.
+                // Số tiền và đơn vị tiền tệ lấy từ đăng ký đã lưu, không lấy từ dữ liệu yêu cầu gửi lên.
                 .build();
 
         return paymentService.initiatePayment(paymentInitiateRequest);
     }
 
     @Override
+    // Lấy gói thành viên hiện còn hiệu lực của người dùng.
     public SubscriptionDTO getUsersActiveSubscription(Long userId) throws Exception {
         User user = userService.getCurrentUser();
         Long targetId = userId == null ? user.getId() : userId;
@@ -84,6 +86,7 @@ public class SubscriptionImpl implements SubscriptionService {
 
     @Override
     @org.springframework.transaction.annotation.Transactional
+    // Hủy đăng ký thành viên theo quy tắc và lưu lý do hủy.
     public SubscriptionDTO cancelSubscription(Long subscriptionId, String reason) throws SubscriptionException {
 
         Subscription subscription = subscriptionRepository.findLockedById(subscriptionId)
@@ -101,7 +104,7 @@ public class SubscriptionImpl implements SubscriptionService {
             throw new SubscriptionException("Gói đăng ký hiện không còn hiệu lực.");
         }
 
-        // Mark as cancelled
+        // Ghi nhận đăng ký đã bị hủy.
         subscription.setIsActive(false);
         subscription.setCancelledAt(LocalDateTime.now());
         subscription.setCancellationReason(reason != null ? reason : "Gói đăng ký đã được hủy.");
@@ -113,18 +116,21 @@ public class SubscriptionImpl implements SubscriptionService {
 
     @Override
     @org.springframework.transaction.annotation.Transactional
+    // Kích hoạt đăng ký sau khi xác nhận giao dịch thanh toán thành công.
     public SubscriptionDTO activateSubscription(Long subscriptionId, Long paymentId) throws SubscriptionException {
         throw new SubscriptionException("Legacy activation retired; payOS settlement activates membership atomically");
     }
 
     @Override
     @org.springframework.transaction.annotation.Transactional(readOnly = true)
+    // Lấy danh sách đăng ký thành viên theo trang.
     public List<SubscriptionDTO> getAllSubscriptions(Pageable pageable) {
         return subscriptionMapper.toDTOList(subscriptionRepository.findAll(pageable).getContent());
     }
 
     @Override
     @org.springframework.transaction.annotation.Transactional(readOnly = true)
+    // Tìm đăng ký cho màn hình quản trị theo người dùng, gói và trạng thái.
     public PageResponse<SubscriptionDTO> searchAdminSubscriptions(Long userId, Long planId, Boolean active, Pageable pageable) {
         var found = subscriptionRepository.searchAdminSubscriptions(userId, planId, active, pageable);
         return new PageResponse<>(found.getContent().stream().map(subscriptionMapper::toDTO).toList(),
@@ -134,6 +140,7 @@ public class SubscriptionImpl implements SubscriptionService {
 
     @Override
     @org.springframework.transaction.annotation.Transactional
+    // Tự động tắt các gói đã hết hạn.
     public void deactivateExpiredSubscriptions() throws Exception {
         List<Subscription> expiredSubscriptions = subscriptionRepository
                 .findExpiredActiveSubscriptions(LocalDate.now());

@@ -13,24 +13,31 @@ import java.util.Optional;
 
 public interface NotificationRepository extends JpaRepository<Notification, Long> {
 
+    // Tìm thông báo theo khóa chống tạo trùng.
     Optional<Notification> findByDeduplicationKey(String deduplicationKey);
 
+    // Lấy danh sách thông báo của người dùng theo từng trang.
     @Query("select n from Notification n where n.recipient.id = :userId")
     Page<Notification> findForUser(@Param("userId") Long userId, Pageable pageable);
 
+    // Lấy các thông báo chưa đọc của người dùng theo từng trang.
     @Query("select n from Notification n where n.recipient.id = :userId and n.readAt is null")
     Page<Notification> findUnreadForUser(@Param("userId") Long userId, Pageable pageable);
 
+    // Đếm số thông báo chưa đọc của người dùng.
     @Query("select count(n) from Notification n where n.recipient.id = :userId and n.readAt is null")
     long countUnreadForUser(@Param("userId") Long userId);
 
+    // Đếm số thông báo được tạo trong cùng một đợt gửi.
     long countByBatchKey(String batchKey);
 
+    // Tìm thông báo theo mã và tài khoản nhận để bảo đảm người dùng chỉ thao tác trên thông báo của mình.
     @Query("select n from Notification n where n.id = :notificationId and n.recipient.id = :userId")
     Optional<Notification> findOwnedNotification(
             @Param("notificationId") Long notificationId,
             @Param("userId") Long userId);
 
+    // Đánh dấu toàn bộ thông báo chưa đọc của người dùng thành đã đọc.
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("update Notification n set n.readAt = :readAt "
             + "where n.recipient.id = :userId and n.readAt is null")
@@ -38,6 +45,7 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
             @Param("userId") Long userId,
             @Param("readAt") LocalDateTime readAt);
 
+    // Thêm thông báo nếu khóa chống trùng chưa tồn tại; nếu đã có thì giữ nguyên bản ghi cũ.
     @Modifying(flushAutomatically = true)
     @Query(value = """
             INSERT INTO notifications (

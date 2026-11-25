@@ -21,6 +21,7 @@ public class PaymentServiceImpl implements PaymentService {
     private final UserService users;
 
     @Override
+    // Khởi tạo thanh toán theo loại giao dịch được yêu cầu.
     public PaymentInitiateResponse initiatePayment(PaymentInitiateRequest request) throws Exception {
         if (request == null || request.getGateway() != PaymentGateway.PAYOS) {
             throw new IllegalArgumentException("Only payOS payment creation is supported");
@@ -36,6 +37,7 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
     @Override
+    // Tìm giao dịch theo bộ lọc và chuyển từng kết quả sang DTO.
     public Page<PaymentDTO> searchPayments(Pageable pageable, String search, PaymentType type, PaymentStatus status) {
         return paymentRepository.findAll((org.springframework.data.jpa.domain.Specification<com.library.model.Payment>) (root, query, cb) -> {
             var predicates = new java.util.ArrayList<jakarta.persistence.criteria.Predicate>();
@@ -55,6 +57,7 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
     @Override
+    // Lấy danh sách giao dịch theo trang và chuyển sang DTO.
     public Page<PaymentDTO> getAllPayments(Pageable pageable) {
         return paymentRepository.findAll(pageable).map(paymentMapper::toDTO);
     }

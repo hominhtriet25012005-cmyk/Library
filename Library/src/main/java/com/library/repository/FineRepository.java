@@ -12,10 +12,12 @@ import org.springframework.data.repository.query.Param;
 import java.util.List;
 
 public interface FineRepository extends JpaRepository<Fine, Long> {
+    // Tìm khoản phạt theo mã và khóa bản ghi để tránh cập nhật đồng thời.
     @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
     @Query("select f from Fine f where f.id = :id")
     java.util.Optional<Fine> findLockedById(@Param("id") Long id);
 
+    // Lọc khoản phạt theo người dùng, trạng thái và loại; kết quả mới nhất đứng trước.
     @Query("""
         SELECT f FROM Fine f
         WHERE (:userId IS NULL OR f.user.id = :userId)
@@ -30,9 +32,12 @@ public interface FineRepository extends JpaRepository<Fine, Long> {
             Pageable pageable
     );
 
+    // Lấy toàn bộ khoản phạt thuộc về một tài khoản.
     List<Fine> findByUserId(Long userId);
 
+    // Lấy các khoản phạt của một tài khoản theo loại phạt.
     List<Fine> findByUserIdAndType(Long userId, FineType type);
 
+    // Kiểm tra lượt mượn đã có khoản phạt thuộc loại được chỉ định hay chưa.
     boolean existsByBookLoanIdAndType(Long bookLoanId, FineType type);
 }

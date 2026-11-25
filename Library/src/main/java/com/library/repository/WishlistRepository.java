@@ -9,9 +9,12 @@ import java.util.List;
 
 public interface WishlistRepository extends JpaRepository<Wishlist, Long> {
 
+    // Lấy danh sách sách yêu thích của người dùng theo từng trang.
     Page<Wishlist> findByUserId(Long userId, Pageable pageable);
 
+    // Tìm mục yêu thích theo người dùng và đầu sách.
     Wishlist findByUserIdAndBookId(Long userId, Long bookId);
 
+    // Kiểm tra người dùng đã thêm đầu sách vào danh sách yêu thích chưa.
     boolean existsByUserIdAndBookId(Long userId, Long bookId);
 }

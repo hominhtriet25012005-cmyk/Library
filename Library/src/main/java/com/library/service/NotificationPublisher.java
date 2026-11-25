@@ -5,6 +5,7 @@ import com.library.domain.UserRole;
 
 public interface NotificationPublisher {
 
+    // Tạo thông báo cho một người nhận cụ thể, có thể gắn với sự kiện nghiệp vụ để tránh gửi trùng.
     void publish(
             Long recipientUserId,
             Long createdByUserId,
@@ -16,6 +17,7 @@ public interface NotificationPublisher {
             Long sourceId,
             String occurrenceKey);
 
+    // Tạo thông báo cho các tài khoản thuộc một vai trò.
     void publishToRole(
             UserRole role,
             Long createdByUserId,
@@ -27,6 +29,7 @@ public interface NotificationPublisher {
             Long sourceId,
             String occurrenceKey);
 
+    // Gửi thông báo chung đến bạn đọc mà không gửi email.
     default int publishGeneralAnnouncement(
             Long adminUserId,
             String requestKey,
@@ -36,6 +39,7 @@ public interface NotificationPublisher {
         return publishGeneralAnnouncement(adminUserId, requestKey, title, message, actionUrl, false);
     }
 
+    // Gửi thông báo chung và cho phép chọn có gửi email cho người nhận hay không.
     int publishGeneralAnnouncement(
             Long adminUserId,
             String requestKey,

@@ -15,7 +15,7 @@ import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.Objects;
 
-/** Called only with server-verified payment evidence, never directly from client input. */
+/** Chỉ gọi khi máy chủ đã xác minh bằng chứng thanh toán; không dùng dữ liệu gửi trực tiếp từ trình duyệt. */
 @Service
 @RequiredArgsConstructor
 public class PayOSSettlementService {
@@ -27,6 +27,7 @@ public class PayOSSettlementService {
     private jakarta.persistence.EntityManager entityManager;
 
     @Transactional
+    // Tất toán giao dịch đăng ký gói sau khi xác minh PayOS và cập nhật quyền thành viên.
     public void complete(Long id, String linkId, Long amount, String currency, String reference) {
         Payment observed = payments.findById(id).orElseThrow(() -> new IllegalArgumentException("Unknown payment"));
 
@@ -99,6 +100,7 @@ public class PayOSSettlementService {
         publishSuccessfulMembershipPayment(payment, subscription);
     }
 
+    // Thông báo cho người dùng khi thanh toán gói thành viên thành công.
     private void publishSuccessfulMembershipPayment(
             Payment payment,
             com.library.model.Subscription subscription) {

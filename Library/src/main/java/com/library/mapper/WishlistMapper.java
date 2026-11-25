@@ -11,6 +11,7 @@ public class WishlistMapper {
 
     private final BookMapper bookMapper;
 
+    // Chuyển mục yêu thích thành dữ liệu có thể trả về cho tài khoản người dùng.
     public WishlistDTO toDTO(Wishlist wishlist) {
         if (wishlist == null) {
 

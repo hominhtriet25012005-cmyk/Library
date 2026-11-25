@@ -13,10 +13,12 @@ import java.util.stream.Collectors;
 @Component
 public class GenreMapper {
 
+    // Chuyển một chủ đề cùng các chủ đề con đang hoạt động thành dữ liệu trả về.
     public GenreDTO toDTO(Genre savedGenre) {
         return toDTO(savedGenre, Collections.newSetFromMap(new IdentityHashMap<>()));
     }
 
+    // Chuyển chủ đề theo dạng đệ quy và tránh lặp vô hạn nếu dữ liệu có vòng tham chiếu.
     private GenreDTO toDTO(Genre savedGenre, Set<Genre> visiting) {
         if (savedGenre == null) {
             return null;
@@ -54,6 +56,7 @@ public class GenreMapper {
         return dto;
     }
 
+    // Tạo chủ đề mới từ dữ liệu nhận được; mặc định chủ đề được kích hoạt.
     public Genre toEntity(GenreDTO genreDTO) {
         if (genreDTO == null) {
             return null;
@@ -70,6 +73,7 @@ public class GenreMapper {
         return genre;
     }
 
+    // Cập nhật thông tin chủ đề hiện có từ dữ liệu giao diện.
     public void updateEntityFromDTO(GenreDTO dto, Genre existingGenre) {
         if (dto == null || existingGenre == null) {
             return ;
@@ -84,6 +88,7 @@ public class GenreMapper {
         }
     }
 
+    // Chuyển danh sách chủ đề sang danh sách dữ liệu trả về.
     public List<GenreDTO> toDTOList(List<Genre> genreList) {
         return genreList.stream().map(genre -> toDTO(genre)).collect(Collectors.toList());
     }

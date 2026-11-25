@@ -10,6 +10,7 @@ import java.time.temporal.ChronoUnit;
 @Component
 public class BookLoanMapper {
 
+    // Chuyển lượt mượn từ dữ liệu lưu trong máy chủ thành dữ liệu gửi cho giao diện.
     public BookLoanDTO toDTO(BookLoan bookLoan) {
         if (bookLoan == null) {
             return null;

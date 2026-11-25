@@ -9,6 +9,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class NotificationMapper {
 
+    // Chuyển một thông báo trong hệ thống thành dữ liệu hiển thị cho người nhận.
     public NotificationDTO toDTO(Notification notification) {
         return NotificationDTO.builder()
                 .id(notification.getId())
@@ -23,6 +24,7 @@ public class NotificationMapper {
                 .build();
     }
 
+    // Chuyển các lựa chọn nhận email của người dùng thành dữ liệu trả về cho giao diện.
     public NotificationPreferencesDTO toDTO(UserNotificationPreference preference) {
         return NotificationPreferencesDTO.builder()
                 .emailDueReminder(preference.getEmailDueReminder())
@@ -34,6 +36,7 @@ public class NotificationMapper {
                 .build();
     }
 
+    // Tạo lựa chọn mặc định: bật cả sáu nhóm email khi tài khoản chưa lưu tùy chọn riêng.
     public NotificationPreferencesDTO defaultPreferences() {
         return NotificationPreferencesDTO.builder()
                 .emailDueReminder(true)

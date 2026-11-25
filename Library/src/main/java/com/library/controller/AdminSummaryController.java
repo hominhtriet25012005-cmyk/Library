@@ -9,6 +9,7 @@ import java.util.Map;
 @RequestMapping("/api/admin/dashboard")
 public class AdminSummaryController {
  private final JdbcTemplate jdbc;
+ // Lấy số liệu tổng hợp toàn hệ thống về thanh toán, tiền phạt, đánh giá và lượt mượn.
  @GetMapping("/summary")
  @Transactional(readOnly = true)
  public Map<String,Object> summary() {

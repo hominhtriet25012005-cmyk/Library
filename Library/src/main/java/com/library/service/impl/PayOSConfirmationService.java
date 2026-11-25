@@ -30,6 +30,7 @@ public class PayOSConfirmationService {
     public record Status(Long paymentId, Long subscriptionId, Long fineId, Long amount, String currency,
                          PaymentStatus status, java.time.LocalDateTime completedAt) {}
 
+    // Tiếp nhận webhook PayOS, xác minh dữ liệu phía máy chủ rồi cập nhật giao dịch.
     public String webhook(Map<String, Object> body) {
         var gateway = gateway();
         WebhookData data = gateway.verifyWebhook(body);
@@ -51,10 +52,12 @@ public class PayOSConfirmationService {
         return "OK";
     }
 
+    // Lấy trạng thái giao dịch thuộc về người dùng đang đăng nhập.
     public Status status(Long id) { return snapshot(authorized(id)); }
 
     public record Resume(Status payment, String checkoutUrl) {}
 
+    // Lấy các giao dịch đăng ký gói thành viên còn chờ xử lý.
     public java.util.List<Status> pendingMemberships() {
         Long userId = users.getCurrentUser().getId();
         return payments.findByUserIdAndPaymentTypeAndGatewayAndStatusInOrderByIdDesc(
@@ -64,13 +67,13 @@ public class PayOSConfirmationService {
                 .stream().map(this::snapshot).toList();
     }
 
-    /** Recover an existing order only; never create a gateway order here. */
+    /** Khôi phục đơn thanh toán đã có; không tạo đơn mới với PayOS trong phương thức này. */
     public Resume resume(Long id) {
         Payment payment = authorized(id);
         if (payment.getStatus() != PaymentStatus.PENDING && payment.getStatus() != PaymentStatus.PROCESSING) {
             return new Resume(snapshot(payment), null);
         }
-        // Reuse receipt validation and settlement, including partial-payment safeguards.
+        // Dùng lại bước xác thực và tất toán, bao gồm kiểm tra trường hợp thanh toán một phần.
         confirm(payment, null);
         payment = authorized(id);
         // PROCESSING cũng được dùng khi link vừa tạo; quyền tiếp tục thanh toán
@@ -90,16 +93,18 @@ public class PayOSConfirmationService {
             confirm(payment, null);
             return new Resume(snapshot(authorized(id)), null);
         }
-        // Official payOS hosted checkout route; ID comes only from authenticated gateway lookup.
+        // Trả đường dẫn do PayOS cung cấp sau khi đã xác thực đơn với cổng thanh toán.
         return new Resume(snapshot(payment), "https://pay.payos.vn/web/" + link.getId());
     }
 
+    // Đối soát lại trạng thái giao dịch với PayOS.
     public Status reconcile(Long id) {
         Payment payment = authorized(id);
         confirm(payment, null);
         return snapshot(authorized(id));
     }
 
+    // Xác nhận kết quả giao dịch từ bằng chứng PayOS và chuyển sang xử lý tất toán nếu thành công.
     private void confirm(Payment payment, WebhookData webhook) {
         if (payment.getGateway() != PaymentGateway.PAYOS || (payment.getPaymentType() != PaymentType.MEMBERSHIP
                 && payment.getPaymentType() != PaymentType.FINE)
@@ -144,12 +149,14 @@ public class PayOSConfirmationService {
         }
     }
 
+    // Tạo dịch vụ kết nối PayOS từ cấu hình hiện tại.
     private PayOSService gateway() {
         var gateway = gateways.getIfAvailable();
         if (gateway == null) throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "payOS is disabled");
         return gateway;
     }
 
+    // Tìm giao dịch và xác nhận người dùng hiện tại có quyền xem giao dịch đó.
     private Payment authorized(Long id) {
         com.library.model.User user;
         try { user = users.getCurrentUser(); }
@@ -164,6 +171,7 @@ public class PayOSConfirmationService {
         return payment;
     }
 
+    // Chuyển trạng thái hiện tại của giao dịch thành dữ liệu phản hồi.
     private Status snapshot(Payment payment) {
         return new Status(payment.getId(), payment.getSubscription() == null ? null : payment.getSubscription().getId(),
                 payment.getFine() == null ? null : payment.getFine().getId(),

@@ -19,6 +19,7 @@ public class EmailOutboxDispatchService {
     private final EmailOutboxRepository outboxRepository;
 
     @Transactional
+    // Nhận khóa một email đến hạn để chỉ một tiến trình gửi xử lý email đó.
     public Optional<EmailOutbox> claimNext(String workerId, LocalDateTime now) {
         List<EmailOutbox> due = outboxRepository.findDueForUpdate(
                 EmailOutboxStatus.PENDING, now, PageRequest.of(0, 1));
@@ -34,6 +35,7 @@ public class EmailOutboxDispatchService {
     }
 
     @Transactional
+    // Ghi nhận email đã gửi thành công và giải phóng khóa xử lý.
     public void markSent(Long outboxId, String workerId, LocalDateTime now) {
         outboxRepository.findByIdAndLockedBy(outboxId, workerId).ifPresent(outbox -> {
             if (outbox.getStatus() != EmailOutboxStatus.PROCESSING) return;
@@ -47,6 +49,7 @@ public class EmailOutboxDispatchService {
     }
 
     @Transactional
+    // Ghi nhận lần gửi thất bại, lưu lỗi và xếp lịch thử lại nếu còn lượt.
     public void markFailed(Long outboxId, String workerId, RuntimeException failure, LocalDateTime now) {
         outboxRepository.findByIdAndLockedBy(outboxId, workerId).ifPresent(outbox -> {
             if (outbox.getStatus() != EmailOutboxStatus.PROCESSING) return;
@@ -66,6 +69,7 @@ public class EmailOutboxDispatchService {
     }
 
     @Transactional
+    // Thu hồi các email bị kẹt ở trạng thái đang xử lý quá lâu để có thể gửi lại.
     public int recoverStaleProcessing(LocalDateTime now, int batchSize) {
         LocalDateTime cutoff = now.minusMinutes(10);
         List<EmailOutbox> stale = outboxRepository.findByStatusAndLockedAtBeforeOrderByLockedAtAsc(
@@ -87,6 +91,7 @@ public class EmailOutboxDispatchService {
         return stale.size();
     }
 
+    // Tính thời gian chờ trước lần thử gửi tiếp theo.
     private long retryDelayMinutes(int failedAttempt) {
         return switch (failedAttempt) {
             case 1 -> 1;

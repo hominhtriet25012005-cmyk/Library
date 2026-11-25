@@ -34,6 +34,7 @@ public class EmailVerificationServiceImpl implements EmailVerificationService {
 
     @Override
     @Transactional
+    // Phát hành mã xác minh email cho tài khoản vừa đăng ký.
     public void issueForNewAccount(User user) {
         if (user == null || user.getId() == null || Boolean.TRUE.equals(user.getVerified())) return;
         issueToken(user, now());
@@ -41,6 +42,7 @@ public class EmailVerificationServiceImpl implements EmailVerificationService {
 
     @Override
     @Transactional
+    // Kiểm tra tài khoản và yêu cầu gửi lại email xác minh.
     public void requestResend(String email) {
         if (email == null || email.isBlank()) return;
         String normalizedEmail = email.trim().toLowerCase(Locale.ROOT);
@@ -58,6 +60,7 @@ public class EmailVerificationServiceImpl implements EmailVerificationService {
 
     @Override
     @Transactional
+    // Xác minh mã được gửi trong liên kết và cập nhật trạng thái tài khoản.
     public boolean verify(String rawToken) {
         if (rawToken == null || !TOKEN_PATTERN.matcher(rawToken).matches()) return false;
         String tokenHash = sha256(rawToken);
@@ -86,6 +89,7 @@ public class EmailVerificationServiceImpl implements EmailVerificationService {
         return true;
     }
 
+    // Tạo mã xác minh mới, lưu bản băm và xếp email vào hàng chờ gửi.
     private void issueToken(User user, LocalDateTime now) {
         cancelOtherPendingVerificationEmails(user.getId(), null);
         tokenRepository.revokeUnusedByUserId(user.getId(), now);
@@ -100,6 +104,7 @@ public class EmailVerificationServiceImpl implements EmailVerificationService {
         outboxEnqueueService.enqueueVerificationEmail(token, rawToken);
     }
 
+    // Hủy các email xác minh đang chờ khác, giữ lại email gắn với mã mới.
     private void cancelOtherPendingVerificationEmails(Long userId, Long keepTokenId) {
         for (EmailVerificationToken previous : tokenRepository
                 .findByUser_IdAndConsumedAtIsNullAndRevokedAtIsNull(userId)) {
@@ -109,10 +114,12 @@ public class EmailVerificationServiceImpl implements EmailVerificationService {
         }
     }
 
+    // Lấy thời điểm hiện tại theo đồng hồ được cấu hình cho dịch vụ.
     private LocalDateTime now() {
         return LocalDateTime.now(BUSINESS_ZONE);
     }
 
+    // Băm mã xác minh trước khi lưu để không lưu mã dùng một lần ở dạng thô.
     private String sha256(String value) {
         try {
             return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")

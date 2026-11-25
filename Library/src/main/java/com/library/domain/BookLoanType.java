@@ -1,19 +1,14 @@
 package com.library.domain;
 
+/** Loại thao tác được ghi nhận trong lịch sử mượn và trả sách. */
 public enum BookLoanType {
 
-    /**
-     * Thủ tục mượn sách thông thường (đã bắt đầu mượn sách)
-     */
+    /** Ghi nhận bắt đầu lượt mượn sau khi quản trị viên giao sách. */
     CHECKOUT,
 
-    /**
-     * Gia hạn sách (kéo dài thời hạn trả sách)
-     */
+    /** Ghi nhận việc gia hạn thời hạn trả của lượt mượn. */
     RENEWAL,
 
-    /**
-     * Trả sách (nhập trả)
-     */
+    /** Ghi nhận việc tiếp nhận và hoàn tất trả sách. */
     RETURN
 }

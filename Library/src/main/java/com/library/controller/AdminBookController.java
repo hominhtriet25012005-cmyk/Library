@@ -26,6 +26,7 @@ public class AdminBookController {
 
     private  final BookService bookService;
 
+    // Tạo một đầu sách mới trong khu vực quản trị.
     @PostMapping("/admin")
     public ResponseEntity<BookDTO> createBook(
             @Valid @RequestBody BookDTO bookDTO) throws BookException {
@@ -34,6 +35,7 @@ public class AdminBookController {
         return ResponseEntity.ok(createdBook);
     }
 
+    // Lấy thông tin một đầu sách theo mã để quản trị viên xem hoặc chỉnh sửa.
     @GetMapping("/{id}")
     public ResponseEntity<BookDTO> getBook(@PathVariable Long id) {
         try {
@@ -43,12 +45,14 @@ public class AdminBookController {
         }
     }
 
+    // Tìm và lọc danh sách đầu sách dành cho màn hình quản trị.
     @PostMapping("/search")
     public ResponseEntity<PageResponse<BookDTO>> searchBooks(@RequestBody BookSearchRequest request) {
 
         return ResponseEntity.ok(bookService.searchBooksForAdmin(request));
     }
 
+    // Bật hoặc ngừng hiển thị một đầu sách trong danh mục.
     @PutMapping("/{id}/active")
     public ResponseEntity<BookDTO> setActive(@PathVariable Long id,
                                              @Valid @RequestBody ActiveRequest request)

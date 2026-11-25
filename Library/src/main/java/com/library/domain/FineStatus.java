@@ -1,21 +1,17 @@
 package com.library.domain;
 
+/** Các trạng thái thanh toán của một khoản phạt. */
 public enum FineStatus {
 
+    /** Khoản phạt đã được lập nhưng chưa được thanh toán. */
     PENDING,
 
-    /**
-     * Tiền phạt đã được thanh toán một phần
-     */
+    /** Đã thanh toán một phần nhưng vẫn còn số dư phải trả. */
     PARTIALLY_PAID,
 
-    /**
-     * Tiền phạt đã được thanh toán đầy đủ
-     */
+    /** Khoản phạt đã được thanh toán đầy đủ. */
     PAID,
 
-    /**
-     * Khoản tiền phạt đã được một quản trị viên miễn bỏ
-     */
+    /** Quản trị viên đã miễn khoản phạt; người dùng không cần thanh toán khoản này. */
     WAIVED
 }

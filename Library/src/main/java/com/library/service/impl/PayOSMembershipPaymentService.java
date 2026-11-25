@@ -35,6 +35,7 @@ public class PayOSMembershipPaymentService {
         this.cancelUrl = cancelUrl;
     }
 
+    // Kiểm tra PayOS đã được cấu hình đủ để nhận thanh toán hay chưa.
     public void assertAvailable() {
         if (!creationEnabled || gateways.getIfAvailable() == null) {
             throw new IllegalStateException("payOS payment creation is disabled");
@@ -43,6 +44,7 @@ public class PayOSMembershipPaymentService {
         PayOSService.validateUrl(cancelUrl);
     }
 
+    // Chuẩn bị và khởi tạo đơn thanh toán PayOS cho đăng ký thành viên.
     public PaymentInitiateResponse initiate(Long subscriptionId) throws Exception {
         assertAvailable();
 
@@ -52,6 +54,7 @@ public class PayOSMembershipPaymentService {
         return initiatePrepared(prepared);
     }
 
+    // Tạo liên kết thanh toán cho đơn đã chuẩn bị và lưu thông tin liên kết.
     public PaymentInitiateResponse initiatePrepared(PayOSOrderStore.Prepared prepared) {
         assertAvailable();
         var payment = prepared.payment();

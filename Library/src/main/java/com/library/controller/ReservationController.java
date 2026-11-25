@@ -22,6 +22,7 @@ public class ReservationController {
     private final ReservationRepository reservationRepository;
     private final ReservationService reservationService;
 
+    // Bạn đọc tạo yêu cầu đặt giữ một đầu sách.
     @PostMapping
     public ResponseEntity<?> createReservation(
             @Valid @RequestBody ReservationRequest reservationRequest
@@ -33,6 +34,7 @@ public class ReservationController {
         return ResponseEntity.ok(reservationDTO);
     }
 
+    // Quản trị viên tạo yêu cầu đặt giữ thay cho tài khoản bạn đọc được chỉ định.
     @PostMapping("/user/{userId}")
     public ResponseEntity<?> createReservationForUser(
             @PathVariable Long userId,
@@ -48,6 +50,7 @@ public class ReservationController {
         );
     }
 
+    // Hủy yêu cầu đặt giữ theo mã nếu trạng thái hiện tại cho phép.
     @DeleteMapping("/{id}")
     public ResponseEntity<?> cancelReservation(
             @PathVariable Long id
@@ -57,6 +60,7 @@ public class ReservationController {
         return ResponseEntity.ok(reservation);
     }
 
+    // Quản trị viên xác nhận đã giao sách theo yêu cầu đặt giữ và bắt đầu lượt mượn.
     @PostMapping("/{id}/fulfill")
     public ResponseEntity<?> fulfillReservation(
             @PathVariable Long id
@@ -66,6 +70,7 @@ public class ReservationController {
         return ResponseEntity.ok(reservation);
     }
 
+    // Bạn đọc xem các yêu cầu đặt giữ của mình và lọc theo trạng thái.
     @GetMapping("/my")
     public ResponseEntity<PageResponse<ReservationDTO>> getMyReservations(
             @RequestParam(required = false) ReservationStatus status,
@@ -89,6 +94,7 @@ public class ReservationController {
         return ResponseEntity.ok(reservations);
     }
 
+    // Quản trị viên tìm và lọc các yêu cầu đặt giữ trong thư viện.
     @PostMapping("/search")
     public ResponseEntity<PageResponse<ReservationDTO>> searchReservations(
             @RequestBody ReservationSearchRequest searchRequest) {

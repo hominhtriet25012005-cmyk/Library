@@ -18,8 +18,9 @@ import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDateTime;
 
+/** Entity lưu tài khoản người dùng và quản trị viên trong bảng users. */
 @Entity
-@Table(name = "users") // Entity User ánh xạ tới bảng users trong MySQL
+@Table(name = "users")
 @Getter
 @Setter
 @AllArgsConstructor
@@ -27,60 +28,53 @@ import java.time.LocalDateTime;
 @Builder
 public class User {
 
-    // id là khóa chính
-    // AUTO_INCREMENT trong MySQL
+    // Mã tài khoản, được Database tự tăng.
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // Email bắt buộc
-    // Không được trùng giữa 2 user
+    // Địa chỉ email đăng nhập; bắt buộc và không trùng giữa các tài khoản.
     @Column(nullable = false, unique = true, length = 255)
     private String email;
 
-    // Java dùng fullName
-    // MySQL dùng full_name
+    // Họ và tên hiển thị của người dùng.
     @Column(name = "full_name", nullable = false, length = 255)
     private String fullName;
 
-    // Lưu ROLE_USER hoặc ROLE_ADMIN dưới dạng String
-    // Không lưu số 0, 1
+    // Vai trò được lưu theo tên enum, ví dụ ROLE_USER hoặc ROLE_ADMIN.
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(Types.VARCHAR)
     @Column(nullable = false, length = 20)
     private UserRole role;
 
-    // Mật khẩu trong database
-    // Khi signup sẽ được BCrypt hash trước khi lưu
+    // Mật khẩu đã được mã hóa trước khi lưu; không trả về trong JSON.
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     @Column(nullable = false, length = 255)
     private String password;
 
-    // Số điện thoại
-    // Nên đổi tên field từ Phone → phone cho đúng quy ước Java
+    // Số điện thoại liên hệ, nếu người dùng cung cấp.
     @Column(name = "phone", length = 30)
     private String phone;
 
-    // URL avatar/profile image
+    // Đường dẫn ảnh hồ sơ của người dùng.
     @Column(name = "profile_image", length = 500)
     private String profileImage;
 
-    // Trạng thái xác minh user
-    // Mặc định false
+    // Trạng thái xác minh email; mặc định là chưa xác minh.
     @Column(nullable = false)
     @Builder.Default
     private Boolean verified = false;
 
-    // Lần đăng nhập gần nhất
+    // Thời điểm đăng nhập gần nhất.
     @Column(name = "last_login")
     private LocalDateTime lastLogin;
 
-    // Hibernate tự gán thời gian khi INSERT
+    // Thời điểm tạo tài khoản; Hibernate tự gán khi thêm mới.
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
-    // Hibernate tự cập nhật khi UPDATE
+    // Thời điểm tài khoản được cập nhật gần nhất; Hibernate tự cập nhật.
     @UpdateTimestamp
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;

@@ -7,6 +7,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class FineMapper {
 
+    // Chuyển khoản phạt thành dữ liệu trả về, gồm số tiền còn nợ và thông tin xử lý.
     public FineDTO toDTO(Fine fine) {
         if (fine == null) {
             return null;
@@ -42,7 +43,7 @@ public class FineMapper {
         dto.setReason(fine.getReason());
         dto.setNotes(fine.getNotes());
 
-        // Thông tin về việc miễn trừ
+        // Thông tin quản trị viên miễn phạt và lý do miễn, nếu khoản phạt đã được miễn.
         if (fine.getWaivedBy() != null) {
             dto.setWaivedByUserId(fine.getWaivedBy().getId());
             dto.setWaivedByUserName(fine.getWaivedBy().getFullName());

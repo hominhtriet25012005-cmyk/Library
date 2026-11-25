@@ -31,6 +31,7 @@ public class PayOSPaymentStateStore {
     private EntityManager entityManager;
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
+    // Đồng bộ trạng thái chưa thanh toán từ PayOS mà không kích hoạt gói hoặc ghi nhận tiền.
     public Payment synchronizeNonPaidStatus(Long paymentId, PaymentLinkStatus gatewayStatus) {
         if (gatewayStatus == null) {
             throw new IllegalArgumentException("payOS payment status is missing");
@@ -70,6 +71,7 @@ public class PayOSPaymentStateStore {
         return result;
     }
 
+    // Đánh dấu giao dịch đã đạt trạng thái kết thúc và lưu lý do tương ứng.
     private boolean markTerminal(Payment payment, PaymentStatus status, String reason) {
         payment.setStatus(status);
         payment.setFailureReason(reason);
@@ -77,6 +79,7 @@ public class PayOSPaymentStateStore {
         return true;
     }
 
+    // Đánh dấu giao dịch đang được PayOS xử lý.
     private boolean markProcessing(Payment payment, String reason) {
         boolean changed = payment.getStatus() != PaymentStatus.PROCESSING
                 || !java.util.Objects.equals(payment.getFailureReason(), reason);
@@ -86,6 +89,7 @@ public class PayOSPaymentStateStore {
         return changed;
     }
 
+    // Thông báo cho người dùng khi giao dịch thanh toán thất bại.
     private void publishFailedPayment(Payment payment) {
         boolean membership = payment.getPaymentType() == PaymentType.MEMBERSHIP;
         String statusText = payment.getStatus() == PaymentStatus.CANCELLED

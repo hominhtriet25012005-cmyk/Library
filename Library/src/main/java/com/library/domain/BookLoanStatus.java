@@ -1,30 +1,21 @@
 package com.library.domain;
 
+/** Các trạng thái của một lượt mượn sách. */
 public enum BookLoanStatus {
 
-    /**
-     * Sách hiện đang được người dùng mượn.
-     */
+    /** Bạn đọc đang giữ sách và chưa hoàn tất trả sách. */
     CHECKED_OUT,
 
-    /**
-     * Sách đã được trả lại và việc mượn sách đã hoàn tất.
-     */
+    /** Quản trị viên đã nhận sách; lượt mượn đã kết thúc. */
     RETURNED,
 
-    /**
-     * Khoản vay đã quá hạn (đã qua ngày đến hạn mà chưa được hoàn trả)
-     */
+    /** Đã qua hạn trả mà sách vẫn chưa được nhận lại. */
     OVERDUE,
 
-    /**
-     * Cuốn sách đã bị người dùng làm mất.
-     */
+    /** Sách được xác nhận là đã mất, không thể tiếp tục lưu hành. */
     LOST,
 
-    /**
-     * Sách bị hư hại trong thời gian mượn.
-     */
+    /** Sách được xác nhận bị hư hại khi trả hoặc kiểm tra. */
     DAMAGED
 
 }

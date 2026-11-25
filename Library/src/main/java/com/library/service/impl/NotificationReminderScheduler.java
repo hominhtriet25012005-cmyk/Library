@@ -32,6 +32,7 @@ public class NotificationReminderScheduler {
     @Scheduled(
             fixedDelayString = "${app.notifications.reminder-scan-delay-ms:3600000}",
             initialDelayString = "${app.notifications.reminder-scan-initial-delay-ms:60000}")
+    // Định kỳ tạo các nhắc nhở đến hạn theo tùy chọn và trạng thái của người dùng.
     public void createDueReminders() {
         LocalDateTime now = LocalDateTime.now(BUSINESS_ZONE);
         LocalDate today = now.toLocalDate();
@@ -44,6 +45,7 @@ public class NotificationReminderScheduler {
         publishMembershipReminders(today.plusDays(3));
     }
 
+    // Tạo thông báo nhắc người dùng sắp đến hạn trả sách.
     private void publishLoanReminders(
             LocalDate dueDate,
             NotificationEventType eventType,
@@ -68,6 +70,7 @@ public class NotificationReminderScheduler {
         }
     }
 
+    // Tạo thông báo nhắc người dùng sắp hết thời gian nhận sách đặt giữ.
     private void publishPickupReminders(LocalDateTime now) {
         for (Reservation reservation : reservationRepository.findPickupExpiringReservations(
                 now, now.plusHours(24))) {
@@ -85,6 +88,7 @@ public class NotificationReminderScheduler {
         }
     }
 
+    // Tạo thông báo nhắc gói thành viên sắp hết hạn.
     private void publishMembershipReminders(LocalDate endDate) {
         for (Subscription subscription : subscriptionRepository.findActiveSubscriptionsEndingOn(endDate)) {
             notificationPublisher.publish(

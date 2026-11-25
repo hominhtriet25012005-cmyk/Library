@@ -7,15 +7,18 @@ import org.springframework.stereotype.Component;
 @Component
 public class BookReviewMapper {
 
+    // Chuyển đánh giá thành dữ liệu công khai, áp dụng chế độ ẩn danh mặc định.
     public BookReviewDTO toDTO(BookReview bookReview) {
         return toDTO(bookReview, false, null);
     }
 
+    // Chuyển đánh giá theo người xem; chỉ ẩn tên khi đánh giá được đánh dấu ẩn danh.
     public BookReviewDTO toDTO(BookReview bookReview, boolean adminView, Long viewerId) {
         if (bookReview == null) {
             return null;
         }
 
+        // Loại ký tự trắng vô hình và khoảng trắng ở đầu/cuối nội dung đánh giá.
         String cleanedText = bookReview.getReviewText() != null
                 ? bookReview.getReviewText().replaceAll("[\\u200B-\\u200D\\uFEFF]", "")
                         .replaceAll("^[\\p{Z}\\s]+|[\\p{Z}\\s]+$", "")

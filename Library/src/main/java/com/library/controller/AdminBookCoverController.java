@@ -19,6 +19,7 @@ public class AdminBookCoverController {
 
     private final BookCoverStorageService storageService;
 
+    // Nhận tệp ảnh bìa do quản trị viên tải lên và trả về đường dẫn tệp đã lưu.
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<BookCoverUploadResponse> uploadCover(
             @RequestParam("file") MultipartFile file) {

@@ -4,26 +4,32 @@ import com.library.domain.ReservationStatus;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+/** Điều kiện tìm kiếm, lọc, sắp xếp và phân trang các yêu cầu đặt giữ sách. */
 @Data
 @NoArgsConstructor
 public class ReservationSearchRequest {
 
+    // Lọc theo mã người đặt giữ.
     private Long userId;
 
-    // Bộ lọc sách
+    // Lọc theo mã đầu sách.
     private Long bookId;
 
-    // Bộ lọc trạng thái
+    // Lọc theo trạng thái yêu cầu đặt giữ.
     private ReservationStatus status;
 
-    // Chỉ các mục đang hoạt động (ĐANG CHỜ hoặc CÓ SẴN)
+    // Nếu bật, chỉ lấy yêu cầu đang chờ hoặc đã có sách để nhận.
     private Boolean activeOnly;
 
-    // Phân trang
+    // Số trang cần lấy, bắt đầu từ 0.
     private int page = 0;
+
+    // Số bản ghi tối đa trong một trang.
     private int size = 20;
 
-    // Sắp xếp
-    private String sortBy = "reservedAt"; // reservedAt, availableAt, queuePosition, status
-    private String sortDirection = "DESC"; // ASC or DESC
+    // Trường dùng để sắp xếp, ví dụ thời điểm đặt, thời điểm có sách, vị trí chờ hoặc trạng thái.
+    private String sortBy = "reservedAt";
+
+    // Chiều sắp xếp: ASC là tăng dần, DESC là giảm dần.
+    private String sortDirection = "DESC";
 }

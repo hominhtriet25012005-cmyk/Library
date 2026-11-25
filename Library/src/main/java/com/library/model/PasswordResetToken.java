@@ -5,6 +5,7 @@ import lombok.*;
 
 import java.time.LocalDateTime;
 
+/** Entity lưu mã dùng một lần để xác thực yêu cầu đặt lại mật khẩu. */
 @Entity
 @Table(name = "password_reset_tokens")
 @Getter
@@ -14,26 +15,25 @@ import java.time.LocalDateTime;
 @Builder
 public class PasswordResetToken {
 
-    // ID token
+    // Mã bản ghi token, được Database tự tăng.
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // Chuỗi token ngẫu nhiên
+    // Chuỗi token ngẫu nhiên gửi cho người dùng.
     @Column(nullable = false, unique = true, length = 255)
     private String token;
 
-    // Token thuộc user nào
+    // Tài khoản sở hữu token đặt lại mật khẩu.
     @ManyToOne(optional = false)
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
-    // Token hết hạn lúc nào
+    // Thời điểm token hết hiệu lực.
     @Column(name = "expiry_date", nullable = false)
     private LocalDateTime expiryDate;
 
-    // Nếu expiryDate < thời gian hiện tại
-    // → token đã hết hạn
+    /** Cho biết token đã quá hạn hoặc không có thời điểm hết hạn hay chưa. */
     public boolean isExpired() {
         return expiryDate == null || !expiryDate.isAfter(LocalDateTime.now());
     }

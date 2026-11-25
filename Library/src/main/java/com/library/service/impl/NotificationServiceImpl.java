@@ -36,6 +36,7 @@ public class NotificationServiceImpl implements NotificationService {
 
     @Override
     @Transactional(readOnly = true)
+    // Lấy thông báo của người dùng hiện tại theo trang.
     public PageResponse<NotificationDTO> getMyNotifications(
             boolean unreadOnly,
             int page,
@@ -66,6 +67,7 @@ public class NotificationServiceImpl implements NotificationService {
 
     @Override
     @Transactional(readOnly = true)
+    // Đếm số thông báo chưa đọc của người dùng hiện tại.
     public long getMyUnreadCount() {
         Long userId = userService.getCurrentUser().getId();
         return notificationRepository.countUnreadForUser(userId);
@@ -73,6 +75,7 @@ public class NotificationServiceImpl implements NotificationService {
 
     @Override
     @Transactional
+    // Đánh dấu một thông báo thuộc người dùng hiện tại là đã đọc.
     public NotificationDTO markAsRead(Long notificationId) {
         Long userId = userService.getCurrentUser().getId();
         Notification notification = notificationRepository
@@ -88,6 +91,7 @@ public class NotificationServiceImpl implements NotificationService {
 
     @Override
     @Transactional
+    // Đánh dấu toàn bộ thông báo của người dùng hiện tại là đã đọc.
     public int markAllAsRead() {
         Long userId = userService.getCurrentUser().getId();
         return notificationRepository.markAllReadForUser(userId, LocalDateTime.now());
@@ -95,6 +99,7 @@ public class NotificationServiceImpl implements NotificationService {
 
     @Override
     @Transactional(readOnly = true)
+    // Lấy các tùy chọn nhận thông báo qua email của người dùng hiện tại.
     public NotificationPreferencesDTO getMyPreferences() {
         Long userId = userService.getCurrentUser().getId();
         return preferenceRepository.findById(userId)
@@ -104,6 +109,7 @@ public class NotificationServiceImpl implements NotificationService {
 
     @Override
     @Transactional
+    // Cập nhật các tùy chọn nhận thông báo qua email của người dùng hiện tại.
     public NotificationPreferencesDTO updateMyPreferences(
             UpdateNotificationPreferencesRequest request) {
         User user = userService.getCurrentUser();

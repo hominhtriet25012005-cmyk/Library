@@ -12,6 +12,7 @@ import java.util.stream.Collectors;
 @Service
 public class UserMapper {
 
+    // Chuyển hồ sơ tài khoản thành dữ liệu trả về; không đưa mật khẩu vào DTO.
     public static UserDTO toDTO(User user) {
         UserDTO userDTO = new UserDTO();
         userDTO.setId(user.getId());
@@ -25,12 +26,14 @@ public class UserMapper {
         return userDTO;
     }
 
+    // Chuyển danh sách tài khoản thành danh sách dữ liệu trả về.
     public static List<UserDTO> toDTOList(List<User> users) {
         return users.stream()
                 .map(UserMapper::toDTO)
                 .collect(Collectors.toList());
     }
 
+    // Chuyển tập hợp tài khoản thành tập hợp dữ liệu trả về.
     public static Set<UserDTO> toDTOSet(Set<User> users) {
 
         return users.stream()
@@ -38,6 +41,7 @@ public class UserMapper {
                 .collect(Collectors.toSet());
     }
 
+    // Tạo đối tượng tài khoản từ dữ liệu nhận được, gồm thông tin đăng nhập và hồ sơ.
     public static User toEntity(UserDTO userDTO) {
         User createdUser = new User();
         createdUser.setEmail(userDTO.getEmail());

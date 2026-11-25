@@ -18,6 +18,7 @@ public class BookReviewController {
 
     private final BookReviewService bookReviewService;
 
+    // Quản trị viên tìm đánh giá theo người viết, đầu sách và trạng thái hiển thị.
     @GetMapping("/admin")
     public ResponseEntity<PageResponse<BookReviewDTO>> searchAdminReviews(
             @RequestParam(required = false) Long userId,
@@ -29,12 +30,14 @@ public class BookReviewController {
         return ResponseEntity.ok(bookReviewService.searchAdminReviews(userId, bookId, active, page, size));
     }
 
+    // Quản trị viên ẩn một đánh giá khỏi phần công khai của đầu sách.
     @PostMapping("/admin/{reviewId}/hide")
     public ResponseEntity<BookReviewDTO> hideReview(@PathVariable Long reviewId) throws Exception {
 
         return ResponseEntity.ok(bookReviewService.hideReview(reviewId));
     }
 
+    // Tạo đánh giá mới cho đầu sách theo tài khoản đang đăng nhập.
     @PostMapping
     public ResponseEntity<?> createReview(
             @Valid @RequestBody CreateReviewRequest request
@@ -45,6 +48,7 @@ public class BookReviewController {
         return ResponseEntity.status(org.springframework.http.HttpStatus.CREATED).body(reviewDTO);
     }
 
+    // Người viết cập nhật nội dung hoặc số sao của đánh giá của mình.
     @PutMapping("/{id}")
     public ResponseEntity<?> updateReview(
             @PathVariable Long id,
@@ -56,6 +60,7 @@ public class BookReviewController {
         return ResponseEntity.ok(reviewDTO);
     }
 
+    // Người viết xóa đánh giá của mình khỏi hệ thống.
     @DeleteMapping("/{reviewId}")
     public ResponseEntity<?> deleteReview(
             @PathVariable Long reviewId
@@ -71,6 +76,7 @@ public class BookReviewController {
         );
     }
 
+    // Lấy các đánh giá đang hiển thị của một đầu sách theo trang.
     @GetMapping("/book/{bookId}")
     public ResponseEntity<PageResponse<BookReviewDTO>> getReviewsByBook(
             @PathVariable Long bookId,

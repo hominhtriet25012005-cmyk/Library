@@ -9,21 +9,24 @@ import java.util.List;
 
 public interface GenreRepository extends JpaRepository<Genre, Long> {
 
+    // Kiểm tra mã chủ đề đã được sử dụng hay chưa.
     boolean existsByCode(String code);
 
+    // Kiểm tra mã chủ đề có thuộc bản ghi khác với mã chủ đề đang cập nhật hay không.
     boolean existsByCodeAndIdNot(String code, Long id);
 
-    // Tìm kiếm theo trạng thái hoạt động đúng theo thứ tự hiển thị tăng dần
+    // Lấy các chủ đề đang hoạt động theo thứ tự hiển thị tăng dần.
     List<Genre> findByActiveTrueOrderByDisplayOrderAsc();
 
-    // Tìm theo Thể loại cha là Null và Active True Sắp xếp theo Thứ tự hiển thị Tăng dần
+    // Lấy các chủ đề cấp cao nhất đang hoạt động theo thứ tự hiển thị tăng dần.
     List<Genre> findByParentGenreIsNullAndActiveTrueOrderByDisplayOrderAsc();
 
-    // Tìm theo ID thể loại cha và trạng thái hoạt động True. Sắp xếp theo thứ tự hiển thị tăng dần.
+    // Lấy các chủ đề con đang hoạt động của một chủ đề cha theo thứ tự hiển thị.
     List<Genre> findByParentGenreIdAndActiveTrueOrderByDisplayOrderAsc(
             Long parentGenreId
     );
 
+    // Đếm tổng số chủ đề đang hoạt động.
     long countByActiveTrue();
 
     // @Query("select count(b) from Book b where b.genre.id = :genreId")

@@ -24,6 +24,7 @@ public class BookLoanController {
 
     private final BookLoanService bookLoanService;
 
+    // Đường dẫn mượn trực tiếp cũ đã ngừng; bạn đọc gửi yêu cầu qua chức năng đặt giữ sách.
     @PostMapping("/checkout")
     public ResponseEntity<?> checkoutBook(
 
@@ -32,6 +33,7 @@ public class BookLoanController {
                 "Đăng ký mượn qua /api/reservations; lượt mượn bắt đầu khi ADMIN giao sách.", false));
     }
 
+    // Đường dẫn cấp sách trực tiếp cũ đã ngừng; quản trị viên xác nhận giao sách qua yêu cầu đặt giữ.
     @PostMapping("/checkout/user/{userId}")
     public ResponseEntity<?> checkoutBookForUser(
 
@@ -42,6 +44,7 @@ public class BookLoanController {
                 "ADMIN xác nhận giao sách qua /api/reservations/{id}/fulfill.", false));
     }
 
+    // Quản trị viên ghi nhận sách được trả và cập nhật tình trạng sách, tiền phạt nếu có.
     @PostMapping("/checkin")
     public ResponseEntity<?> checkin(
 
@@ -52,12 +55,14 @@ public class BookLoanController {
         return new ResponseEntity<>(bookLoan, HttpStatus.OK);
     }
 
+    // Xem trước tiền phạt có thể phát sinh trước khi quản trị viên xác nhận nhận sách.
     @PostMapping("/admin/checkin-preview")
     public ResponseEntity<CheckinFinePreviewResponse> previewCheckinFines(
             @Valid @RequestBody CheckinRequest checkinRequest) throws Exception {
         return ResponseEntity.ok(bookLoanService.previewCheckinFines(checkinRequest));
     }
 
+    // Gia hạn một lượt mượn theo yêu cầu và điều kiện gói thành viên.
     @PostMapping("/renew")
     public ResponseEntity<?> renew(
 
@@ -69,6 +74,7 @@ public class BookLoanController {
         return new ResponseEntity<>(bookLoan, HttpStatus.OK);
     }
 
+    // Bạn đọc gửi yêu cầu trả cho lượt mượn đang đứng tên mình.
     @PostMapping("/{id}/return-request")
     public ResponseEntity<?> requestReturn(
             @PathVariable Long id,
@@ -76,6 +82,7 @@ public class BookLoanController {
         return ResponseEntity.ok(bookLoanService.requestReturn(id, request));
     }
 
+    // Lấy các lượt mượn của tài khoản đang đăng nhập, có thể lọc theo trạng thái.
     @GetMapping("/my")
     public ResponseEntity<?> getMyBookLoans(
             @RequestParam(required = false) BookLoanStatus status,
@@ -88,6 +95,7 @@ public class BookLoanController {
         return ResponseEntity.ok(bookLoans);
     }
 
+    // Quản trị viên tìm kiếm và lọc danh sách lượt mượn.
     @PostMapping("/search")
     public ResponseEntity<?> getAllBookLoans(
             @jakarta.validation.Valid @RequestBody BookLoanSearchRequest searchRequest) throws Exception {
@@ -98,6 +106,7 @@ public class BookLoanController {
         return ResponseEntity.ok(bookLoans);
     }
 
+    // Chạy cập nhật trạng thái cho các lượt mượn đã quá hạn.
     @PostMapping("/admin/update-overdue")
     public ResponseEntity<?> updateOverdueBookLoans() {
         int updateCount = bookLoanService.updateOverdueBookLoan();
@@ -106,6 +115,7 @@ public class BookLoanController {
     }
 
 
+    // Quản trị viên xem danh sách yêu cầu trả đang chờ xác nhận.
     @GetMapping("/admin/return-requests")
     public ResponseEntity<?> getPendingReturnRequests(
             @RequestParam(defaultValue = "0") int page,

@@ -27,6 +27,7 @@ public class EmailVerificationController {
 
     public record VerifyEmailRequest(String token) {}
 
+    // Xác minh email bằng mã gửi trong nội dung yêu cầu JSON.
     @PostMapping(value = "/verify-email", consumes = MediaType.APPLICATION_JSON_VALUE,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<ApiResponse> confirmEmailJson(@RequestBody VerifyEmailRequest request) {
@@ -37,6 +38,7 @@ public class EmailVerificationController {
                 "Liên kết không hợp lệ, đã hết hạn hoặc đã được sử dụng. Vui lòng yêu cầu gửi lại email xác minh.", false));
     }
 
+    // Gửi lại email xác minh cho tài khoản chưa xác minh nếu địa chỉ tồn tại.
     @PostMapping("/verification-email")
     public ResponseEntity<ApiResponse> requestVerificationEmail(
             @Valid @RequestBody ForgotPasswordRequest request) {
@@ -45,6 +47,7 @@ public class EmailVerificationController {
                 "Nếu địa chỉ email thuộc tài khoản chưa xác minh, hướng dẫn sẽ được gửi.", true));
     }
 
+    // Hiển thị trang xác nhận và nút xác minh khi người dùng mở liên kết trong email.
     @GetMapping(value = "/verify-email", produces = MediaType.TEXT_HTML_VALUE)
     public ResponseEntity<String> confirmationPage(@RequestParam(required = false) String token) {
         if (token == null || !TOKEN_PATTERN.matcher(token).matches()) {
@@ -57,6 +60,7 @@ public class EmailVerificationController {
         return htmlPage("Xác minh địa chỉ email", form, true);
     }
 
+    // Nhận thao tác gửi biểu mẫu xác minh từ trang xác nhận email.
     @PostMapping(value = "/verify-email", consumes = MediaType.APPLICATION_FORM_URLENCODED_VALUE,
             produces = MediaType.TEXT_HTML_VALUE)
     public ResponseEntity<String> confirmEmail(@RequestParam(required = false) String token) {
@@ -68,6 +72,7 @@ public class EmailVerificationController {
                 "Liên kết không hợp lệ, đã hết hạn hoặc đã được sử dụng. Vui lòng yêu cầu gửi lại email.", false);
     }
 
+    // Tạo trang HTML thông báo kết quả xác minh email.
     private ResponseEntity<String> htmlPage(String title, String content, boolean success) {
         String color = success ? "#1769ff" : "#b42318";
         String body = "<!doctype html><html lang=\"vi\"><head><meta charset=\"UTF-8\">"

@@ -7,23 +7,28 @@ import java.util.List;
 
 public interface SubscriptionPlanService {
 
+    // Tạo gói thành viên mới.
     SubscriptionPlanDTO createSubscriptionPlan(SubscriptionPlanDTO planDTO);
 
 
+    // Cập nhật thông tin gói thành viên theo mã.
     SubscriptionPlanDTO updateSubscriptionPlan(Long planId, SubscriptionPlanDTO planDTO);
 
     /**
-     * Permanently deletes a plan that has no subscription history.
-     * Throws a business conflict when history exists, without changing the plan or its history.
+     * Xóa hẳn gói chưa từng được dùng trong lịch sử đăng ký.
+     * Nếu đã có lịch sử đăng ký, thao tác bị từ chối và dữ liệu được giữ nguyên.
      *
-     * @return true after the plan row is deleted
+     * @return true nếu bản ghi gói đã được xóa
      */
     boolean deleteSubscriptionPlan(Long planId);
 
+    // Lấy toàn bộ gói thành viên cho màn hình quản trị.
     List<SubscriptionPlanDTO> getAllSubscriptionPlan();
 
+    // Lấy các gói thành viên đang được mở đăng ký.
     List<SubscriptionPlanDTO> getAvailableSubscriptionPlans();
 
+    // Tìm gói thành viên theo mã gói.
     SubscriptionPlan getBySubscriptionPlanCode(String subscriptionPlanCode);
 
 }

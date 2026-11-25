@@ -30,6 +30,7 @@ public class EmailOutboxEnqueueService {
     private final VerificationTokenCipher verificationTokenCipher;
 
     @Transactional
+    // Đưa email thông báo vào hàng chờ nếu người nhận đã bật tùy chọn tương ứng.
     public boolean enqueueNotification(Notification notification, boolean sendGeneralAnnouncementEmail) {
         User recipient = notification.getRecipient();
         if (recipient == null || !Boolean.TRUE.equals(recipient.getVerified())) return false;
@@ -57,6 +58,7 @@ public class EmailOutboxEnqueueService {
     }
 
     @Transactional
+    // Tạo email xác minh và đưa nội dung cần gửi vào hàng chờ.
     public void enqueueVerificationEmail(EmailVerificationToken token, String rawToken) {
         User recipient = token.getUser();
         String encryptedToken = verificationTokenCipher.encrypt(rawToken);
@@ -72,10 +74,12 @@ public class EmailOutboxEnqueueService {
     }
 
     @Transactional
+    // Hủy email xác minh đang chờ gửi theo mã băm của mã xác minh.
     public void cancelVerificationEmail(String tokenHash) {
         outboxRepository.cancelPendingByDeduplicationKey("EMAIL:VERIFY:" + sha256(tokenHash));
     }
 
+    // Kiểm tra người nhận có bật loại thông báo qua email tương ứng hay không.
     private boolean isEnabled(
             NotificationEventType type,
             User user,
@@ -100,10 +104,12 @@ public class EmailOutboxEnqueueService {
         };
     }
 
+    // Tạo khóa để tránh xếp cùng một email thông báo vào hàng chờ nhiều lần.
     private String emailDeduplicationKey(String notificationKey) {
         return "EMAIL:" + sha256(notificationKey);
     }
 
+    // Tạo chuỗi băm SHA-256 dùng làm khóa chống trùng.
     private String sha256(String value) {
         try {
             return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")

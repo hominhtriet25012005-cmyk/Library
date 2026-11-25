@@ -26,6 +26,7 @@ public class GenreServiceImpl implements GenreService {
     private final BookRepository bookRepository;
 
     @Override
+    // Kiểm tra dữ liệu và tạo chủ đề kinh sách mới.
     public GenreDTO createGenre(GenreDTO genreDTO) throws GenreException {
 
         if (genreRepository.existsByCode(genreDTO.getCode())) {
@@ -43,6 +44,7 @@ public class GenreServiceImpl implements GenreService {
     }
 
     @Override
+    // Lấy toàn bộ chủ đề để quản trị viên quản lý.
     public List<GenreDTO> getAllGenres() {
         return genreRepository.findAll(Sort.by(Sort.Direction.ASC, "displayOrder").and(Sort.by(Sort.Direction.ASC, "id"))).stream()
                 .map(genre -> {
@@ -56,6 +58,7 @@ public class GenreServiceImpl implements GenreService {
     }
 
     @Override
+    // Tìm chủ đề theo mã.
     public GenreDTO getGenreById(Long genreId) throws GenreException {
         Genre genre = genreRepository.findById(genreId).orElseThrow(
                 () -> new GenreException("Không tìm thấy thể loại")
@@ -68,6 +71,7 @@ public class GenreServiceImpl implements GenreService {
     }
 
     @Override
+    // Cập nhật thông tin chủ đề sau khi kiểm tra mã và dữ liệu liên quan.
     public GenreDTO updateGenre(Long genreId, GenreDTO genreDTO) throws GenreException {
         Genre existingGenre = genreRepository.findById(genreId).orElseThrow(
                 () -> new GenreException("Không tìm thấy thể loại")
@@ -102,6 +106,7 @@ public class GenreServiceImpl implements GenreService {
     }
 
     @Override
+    // Ẩn chủ đề khỏi danh mục bằng cách tắt trạng thái hoạt động.
     public void deleteGenre(Long genreId) throws GenreException {
         Genre existingGenre= genreRepository.findById(genreId).orElseThrow(
                 ()-> new GenreException("Không tìm thấy thể loại")
@@ -111,6 +116,7 @@ public class GenreServiceImpl implements GenreService {
     }
 
     @Override
+    // Xóa hẳn chủ đề nếu không còn đầu sách hoặc chủ đề con tham chiếu.
     public void hardDeleteGenre(Long genreId) throws GenreException {
         Genre existingGenre= genreRepository.findById(genreId).orElseThrow(
                 ()-> new GenreException("Không tìm thấy thể loại")
@@ -126,6 +132,7 @@ public class GenreServiceImpl implements GenreService {
     }
 
     @Override
+    // Lấy các chủ đề đang hoạt động cùng danh sách chủ đề con.
     public List<GenreDTO> getAllActiveGenresWithSubGenres() {
         List<Genre> topLevelGenres = genreRepository
                 .findByParentGenreIsNullAndActiveTrueOrderByDisplayOrderAsc();
@@ -134,6 +141,7 @@ public class GenreServiceImpl implements GenreService {
     }
 
     @Override
+    // Lấy các chủ đề cấp cao nhất đang hoạt động.
     public List<GenreDTO> getTopLevelGenres() {
         List<Genre> topLevelGenres = genreRepository
                 .findByParentGenreIsNullAndActiveTrueOrderByDisplayOrderAsc();
@@ -142,12 +150,14 @@ public class GenreServiceImpl implements GenreService {
     }
 
     @Override
+    // Đếm tổng số chủ đề đang hoạt động.
     public long getTotalActiveGenres() {
 
         return genreRepository.countByActiveTrue();
     }
 
     @Override
+    // Đếm số đầu sách gắn trực tiếp với chủ đề.
     public long getBookCountByGenre(Long genreId) {
 
         return bookRepository.countByGenreId(genreId);

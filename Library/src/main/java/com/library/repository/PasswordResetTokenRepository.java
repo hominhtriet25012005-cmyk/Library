@@ -11,10 +11,12 @@ import java.util.Optional;
 
 public interface PasswordResetTokenRepository extends JpaRepository<PasswordResetToken, Long> {
 
+    // Tìm mã đặt lại mật khẩu và khóa bản ghi để mã không bị dùng đồng thời nhiều lần.
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select t from PasswordResetToken t where t.token = :token")
     Optional<PasswordResetToken> findByTokenForUpdate(@Param("token") String token);
 
+    // Xóa các mã đặt lại mật khẩu cũ của người dùng và trả về số mã đã xóa.
     long deleteByUserId(Long userId);
 
 }

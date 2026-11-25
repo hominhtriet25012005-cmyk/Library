@@ -18,6 +18,7 @@ public class PayOSFineOrderStore {
     @PersistenceContext private EntityManager entityManager;
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
+    // Tạo hoặc lấy đơn thanh toán PayOS cho khoản phạt sau khi kiểm tra chủ sở hữu.
     public PayOSOrderStore.Prepared prepare(Long fineId, Long userId) {
         if (fineId == null) throw new IllegalArgumentException("Fine ID is required");
         var fine = fines.findLockedById(fineId).orElseThrow(() ->

@@ -22,6 +22,7 @@ public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
 
     @Override
+    // Lấy tài khoản hiện tại từ thông tin xác thực của yêu cầu.
     public User getCurrentUser() {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
         User user = userRepository.findByEmail(email);
@@ -32,11 +33,13 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    // Lấy hồ sơ tài khoản hiện tại dưới dạng dữ liệu an toàn để trả về.
     public UserDTO getCurrentUserProfile() {
         return UserMapper.toDTO(getCurrentUser());
     }
 
     @Override
+    // Lấy danh sách tài khoản và chuyển thông tin sang DTO.
     public List<UserDTO> getAllUsers() {
         List<User> users = userRepository.findAll();
 
@@ -46,6 +49,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    // Tìm tài khoản theo mã.
     public User findById(Long id) {
         return userRepository.findById(id).orElseThrow(
                 () -> new ResourceNotFoundException("USER_NOT_FOUND", "Không tìm thấy người dùng với ID đã cho!")

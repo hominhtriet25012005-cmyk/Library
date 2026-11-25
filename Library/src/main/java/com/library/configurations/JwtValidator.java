@@ -12,22 +12,29 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 
+/** Bộ lọc đọc JWT mỗi request và thiết lập danh tính đã xác thực cho Spring Security. */
 public class JwtValidator extends OncePerRequestFilter {
 
+    // Thành phần đọc và xác thực chữ ký, thời hạn của JWT.
     private final JwtProvider jwtProvider;
+
+    // Thành phần tải tài khoản và quyền hiện tại từ Backend.
     private final UserDetailsService userDetailsService;
 
+    /** Khởi tạo bộ lọc với dịch vụ xử lý JWT và tải thông tin tài khoản. */
     public JwtValidator(JwtProvider jwtProvider, UserDetailsService userDetailsService) {
         this.jwtProvider = jwtProvider;
         this.userDetailsService = userDetailsService;
     }
 
+    /** Bỏ qua webhook PayOS để webhook không cần JWT của người dùng. */
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
         return "POST".equals(request.getMethod())
                 && "/api/payments/webhook/payos".equals(request.getServletPath());
     }
 
+    /** Đọc Bearer token, xác thực người dùng và chuyển request tiếp theo trong chuỗi lọc. */
     @Override
     protected void doFilterInternal(HttpServletRequest request,
                                     HttpServletResponse response,

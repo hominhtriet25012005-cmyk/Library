@@ -15,6 +15,7 @@ public class WishlistController {
 
     private final WishlistService wishlistService;
 
+    // Thêm một đầu sách vào danh sách yêu thích của tài khoản hiện tại.
     @PostMapping("/add/{bookId}")
     public ResponseEntity<?> addToWishlist(
             @PathVariable Long bookId,
@@ -26,6 +27,7 @@ public class WishlistController {
         return ResponseEntity.ok(wishlistDTO);
     }
 
+    // Xóa một đầu sách khỏi danh sách yêu thích của tài khoản hiện tại.
     @DeleteMapping("/remove/{bookId}")
     public ResponseEntity<ApiResponse> removeFromWishlist(
             @PathVariable Long bookId
@@ -41,6 +43,7 @@ public class WishlistController {
         );
     }
 
+    // Lấy danh sách yêu thích của tài khoản hiện tại theo từng trang.
     @GetMapping("/my-wishlist")
     public ResponseEntity<?> getMyWishlist(
             @RequestParam(defaultValue = "0") int page,

@@ -10,6 +10,7 @@ import java.time.LocalDateTime;
 @Component
 public class ReservationMapper {
 
+    // Chuyển yêu cầu đặt giữ thành dữ liệu trả về, gồm thông tin sách và thời hạn nhận.
     public ReservationDTO toDTO(Reservation reservation) {
         if (reservation == null) {
             return null;
@@ -51,7 +52,7 @@ public class ReservationMapper {
         dto.setExpired(reservation.hasExpired());
         dto.setCanBeCancelled(reservation.canBeCancelled());
 
-        // Tính số giờ còn lại cho đến khi hết hạn
+        // Tính số giờ còn lại để bạn đọc biết thời hạn nhận sách đặt giữ.
         if (reservation.getAvailableUntil() != null) {
             LocalDateTime now = LocalDateTime.now();
 

@@ -23,6 +23,7 @@ public class AuthController {
 
     private final AuthService authService;
 
+    // Tạo tài khoản bạn đọc mới và trả về thông tin đăng nhập ban đầu.
     @PostMapping("/signup")
     public ResponseEntity<AuthResponse> signupHandler(
             @Valid @RequestBody UserDTO req
@@ -32,6 +33,7 @@ public class AuthController {
         return ResponseEntity.ok(res);
     }
 
+    // Kiểm tra email, mật khẩu và cấp mã đăng nhập để gọi các chức năng cần tài khoản.
     @PostMapping("/login")
     public ResponseEntity<AuthResponse> loginHandler(
             @Valid @RequestBody LoginRequest req
@@ -41,6 +43,7 @@ public class AuthController {
         return ResponseEntity.ok(res);
     }
 
+    // Gửi hướng dẫn đặt lại mật khẩu đến email nếu tài khoản tồn tại.
     @PostMapping("/forgot-password")
     public ResponseEntity<ApiResponse> forgotPassword(
             @Valid @RequestBody ForgotPasswordRequest request
@@ -56,6 +59,7 @@ public class AuthController {
         return ResponseEntity.ok(res);
     }
 
+    // Xác thực mã đặt lại mật khẩu rồi lưu mật khẩu mới cho tài khoản.
     @PostMapping("/reset-password")
     public ResponseEntity<ApiResponse> resetPassword(
             @Valid @RequestBody ResetPasswordRequest request) throws Exception {

@@ -20,9 +20,7 @@ public class SubscriptionMapper {
     private final UserRepository userRepository;
     private final SubscriptionPlanRepository subscriptionPlanRepository;
 
-    /**
-     * Chuyển đổi thực thể Subscription sang DTO
-     */
+    /** Chuyển thông tin gói thành viên của một tài khoản thành dữ liệu trả về. */
     public SubscriptionDTO toDTO(Subscription subscription) {
         if (subscription == null) {
 
@@ -69,9 +67,7 @@ public class SubscriptionMapper {
         return dto;
     }
 
-    /**
-     * Chuyển đổi DTO sang thực thể Subscription
-     */
+    /** Tạo lượt đăng ký mới, liên kết tài khoản với gói thành viên và lưu ghi chú. */
     public Subscription toEntity(SubscriptionDTO dto,
                                  SubscriptionPlan plan,
                                  User user) throws SubscriptionException {
@@ -82,7 +78,7 @@ public class SubscriptionMapper {
 
         Subscription subscription = new Subscription();
 
-        // Các đăng ký mới không bao giờ chấp nhận ID đã tồn tại từ phía khách hàng.
+        // Mã đăng ký do cơ sở dữ liệu tạo; không nhận mã có sẵn từ yêu cầu gửi lên.
         subscription.setUser(user);
         subscription.setPlan(plan);
         subscription.setNotes(dto.getNotes());
@@ -90,9 +86,7 @@ public class SubscriptionMapper {
         return subscription;
     }
 
-    /**
-     * Chuyển đổi danh sách các gói đăng ký sang các DTO
-     */
+    /** Chuyển danh sách gói thành viên thành danh sách dữ liệu trả về. */
     public List<SubscriptionDTO> toDTOList(List<Subscription> subscriptions) {
         if (subscriptions == null) {
             return null;

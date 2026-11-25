@@ -74,6 +74,7 @@ public class BookLoanServiceImpl implements BookLoanService {
     @jakarta.persistence.PersistenceContext
     private jakarta.persistence.EntityManager entityManager;
 
+    // Bảo đảm người thao tác là chủ sở hữu lượt mượn hoặc là quản trị viên.
     private void requireOwnerOrAdmin(Long ownerId) throws Exception {
         User actor = userService.getCurrentUser();
         if (actor.getRole() != com.library.domain.UserRole.ROLE_ADMIN
@@ -82,12 +83,14 @@ public class BookLoanServiceImpl implements BookLoanService {
         }
     }
 
+    // Bảo đảm tài khoản hiện tại có quyền quản trị viên.
     private void requireAdmin() throws Exception {
         if (userService.getCurrentUser().getRole() != com.library.domain.UserRole.ROLE_ADMIN) {
             throw new org.springframework.security.access.AccessDeniedException("Admin access required");
         }
     }
 
+    // Tìm và khóa đầu sách để thao tác số lượng bản không bị chồng lấn.
     private Book lockedBook(Long id) throws BookException {
         if (id == null) throw new BookException("Thiếu mã sách.");
         Book book = bookRepository.findLockedById(id).orElseThrow(() -> new BookException("Không tìm thấy sách."));
@@ -97,6 +100,7 @@ public class BookLoanServiceImpl implements BookLoanService {
         return book;
     }
 
+    // Tìm và khóa lượt mượn, đồng thời xác nhận người dùng hiện tại là chủ lượt mượn.
     private BookLoan ownedLockedLoan(Long id) throws Exception {
         if (id == null) throw new BookException("Thiếu mã lượt mượn.");
         BookLoan loan = bookLoanRepository.findLockedById(id).orElseThrow(() -> new BookException("Không tìm thấy lượt mượn."));
@@ -105,6 +109,7 @@ public class BookLoanServiceImpl implements BookLoanService {
         return loan;
     }
 
+    // Tìm và khóa lượt mượn đang có yêu cầu trả hợp lệ.
     private BookLoan returnRequestLoan(Long id) throws Exception {
         if (id == null) throw new BookException("Thiếu mã lượt mượn.");
         BookLoan loan = bookLoanRepository.findLockedById(id)
@@ -120,6 +125,7 @@ public class BookLoanServiceImpl implements BookLoanService {
     }
 
     @Override
+    // Tạo lượt mượn theo tài khoản đang đăng nhập.
     public BookLoanDTO checkoutBook(CheckoutRequest checkoutRequest) throws Exception {
 
         User user = userService.getCurrentUser();
@@ -128,11 +134,13 @@ public class BookLoanServiceImpl implements BookLoanService {
     }
 
     @Override
+    // Tạo lượt mượn cho người dùng được chỉ định, có thể từ yêu cầu đặt giữ.
     public BookLoanDTO checkoutBookForUser(Long userId, CheckoutRequest checkoutRequest) throws Exception {
         throw new BookException("Vui lòng tạo yêu cầu mượn; ADMIN chỉ giao sách từ yêu cầu sẵn sàng nhận.");
     }
 
     @Override
+    // Giao sách cho người dùng từ lượt đặt giữ đang đến lượt nhận.
     public BookLoanDTO checkoutReservedBookForUser(Long userId, CheckoutRequest checkoutRequest) throws Exception {
         if (userService.getCurrentUser().getRole() != com.library.domain.UserRole.ROLE_ADMIN) {
             throw new org.springframework.security.access.AccessDeniedException("Chỉ ADMIN được xác nhận giao sách.");
@@ -140,6 +148,7 @@ public class BookLoanServiceImpl implements BookLoanService {
         return checkoutBookForUser(userId, checkoutRequest, true);
     }
 
+    // Tạo lượt mượn cho người dùng được chỉ định, có thể từ yêu cầu đặt giữ.
     private BookLoanDTO checkoutBookForUser(
             Long userId, CheckoutRequest checkoutRequest, boolean reservationFulfillment) throws Exception {
 
@@ -238,6 +247,7 @@ public class BookLoanServiceImpl implements BookLoanService {
     }
 
     @Override
+    // Admin ghi nhận sách được trả, xác định tình trạng sách và tạo khoản phạt tương ứng nếu cần.
     public BookLoanDTO checkinBook(CheckinRequest checkinRequest) throws Exception {
         User admin = userService.getCurrentUser();
         if (admin.getRole() != com.library.domain.UserRole.ROLE_ADMIN) {
@@ -295,7 +305,7 @@ public class BookLoanServiceImpl implements BookLoanService {
         bookLoan.setCheckedInBy(admin);
         bookLoan.setInspectionNote(inspectionNote);
 
-        // Final history must use the same received date as the assessed overdue fine.
+        // Lịch sử trả sách và khoản phạt quá hạn phải dùng cùng một ngày nhận sách.
         bookLoan.setOverdueDays(actualOverdueDays);
         bookLoan.setIsOverdue(false);
 
@@ -307,8 +317,8 @@ public class BookLoanServiceImpl implements BookLoanService {
                 throw new BookException("Số bản sách trong kho không khớp; vui lòng kiểm tra tồn kho trước khi trả.");
             }
             book.setAvailableCopies(book.getAvailableCopies() + 1);
-            // Activation refreshes the locked book; flush first so it sees the returned copy.
-            // This flush remains inside the check-in transaction and rolls back on failure.
+            // Làm mới đầu sách đang khóa rồi ghi thay đổi trước để quy trình xếp hàng thấy bản vừa trả.
+            // Thao tác ghi vẫn nằm trong giao dịch trả sách và sẽ được hoàn tác nếu có lỗi.
             bookRepository.saveAndFlush(book);
             reservationLifecycleService.activateNextPendingForBook(book.getId(), checkinAt);
         } else {
@@ -333,6 +343,7 @@ public class BookLoanServiceImpl implements BookLoanService {
 
     @Override
     @org.springframework.transaction.annotation.Transactional(readOnly = true)
+    // Tính trước các khoản phạt khi nhận sách để Admin xem trước khi chốt trả.
     public CheckinFinePreviewResponse previewCheckinFines(CheckinRequest checkinRequest) throws Exception {
         requireAdmin();
         if (checkinRequest == null || checkinRequest.getBookLoanId() == null) {
@@ -361,6 +372,7 @@ public class BookLoanServiceImpl implements BookLoanService {
         return calculateFinePreview(bookLoan, condition, checkinRequest.getDamageLevel(), overdueDays);
     }
 
+    // Kiểm tra mức độ hư hỏng có phù hợp với trạng thái sách được ghi nhận hay không.
     private void validateDamageLevel(BookLoanStatus condition, BookDamageLevel damageLevel)
             throws BookException {
         if (condition == BookLoanStatus.DAMAGED && damageLevel == null) {
@@ -371,6 +383,7 @@ public class BookLoanServiceImpl implements BookLoanService {
         }
     }
 
+    // Tính trước tiền phạt do trả trễ, mất sách hoặc làm hư sách.
     private CheckinFinePreviewResponse calculateFinePreview(
             BookLoan loan, BookLoanStatus condition, BookDamageLevel damageLevel, int overdueDays)
             throws BookException {
@@ -438,6 +451,7 @@ public class BookLoanServiceImpl implements BookLoanService {
                 .build();
     }
 
+    // Tạo một dòng chi tiết khoản phạt dự kiến để hiển thị cho Admin.
     private CheckinFinePreviewResponse.Item previewItem(
             FineType type, String label, long amount, String reason) {
         return CheckinFinePreviewResponse.Item.builder()
@@ -448,6 +462,7 @@ public class BookLoanServiceImpl implements BookLoanService {
                 .build();
     }
 
+    // Tạo các khoản phạt cần có khi chốt lượt trả sách.
     private void createReturnFinesIfRequired(BookLoan loan, User admin,
                                               CheckinFinePreviewResponse preview,
                                               String inspectionNote) {
@@ -457,6 +472,7 @@ public class BookLoanServiceImpl implements BookLoanService {
         }
     }
 
+    // Tạo khoản phạt theo loại nếu lượt mượn chưa có khoản phạt cùng loại.
     private void createFineOnce(BookLoan loan, User admin, FineType type, long amount,
                                 String reason, String notes) {
         if (amount <= 0 || fineRepository.existsByBookLoanIdAndType(loan.getId(), type)) return;
@@ -484,6 +500,7 @@ public class BookLoanServiceImpl implements BookLoanService {
                 null);
     }
 
+    // Gửi thông báo cho người dùng sau khi Admin chốt nhận sách.
     private void publishCheckinNotification(BookLoan loan) {
         String condition = switch (loan.getStatus()) {
             case RETURNED -> "đã được nhận lại";
@@ -505,6 +522,7 @@ public class BookLoanServiceImpl implements BookLoanService {
                 null);
     }
 
+    // Đổi loại khoản phạt thành tên dễ đọc để hiển thị.
     private String typeDisplayName(FineType type) {
         return switch (type) {
             case OVERDUE -> "quá hạn";
@@ -514,6 +532,7 @@ public class BookLoanServiceImpl implements BookLoanService {
         };
     }
 
+    // Kiểm tra ngày nhận sách hợp lệ và không nằm sau ngày hiện tại.
     private void validateReceivedDate(BookLoan bookLoan, LocalDate receivedDate, LocalDate today)
             throws BookException {
         LocalDate earliestReceivedDate = bookLoan.getReturnRequestedAt() == null
@@ -531,6 +550,7 @@ public class BookLoanServiceImpl implements BookLoanService {
     }
 
     @SuppressWarnings("deprecation")
+    // Chuẩn hóa ghi chú kiểm tra sách và kiểm tra giới hạn nội dung.
     private String normalizeInspectionNote(CheckinRequest request) throws BookException {
         String note = request.getInspectionNote();
         if ((note == null || note.isBlank()) && request.getNotes() != null) {
@@ -545,6 +565,7 @@ public class BookLoanServiceImpl implements BookLoanService {
     }
 
     @Override
+    // Ghi nhận yêu cầu trả sách của người đang mượn để Admin tiếp nhận kiểm tra.
     public BookLoanDTO requestReturn(Long bookLoanId, ReturnBookRequest request) throws Exception {
         BookLoan bookLoan = returnRequestLoan(bookLoanId);
         if (bookLoan.getStatus() != BookLoanStatus.CHECKED_OUT
@@ -565,6 +586,7 @@ public class BookLoanServiceImpl implements BookLoanService {
         return bookLoanMapper.toDTO(savedBookLoan);
     }
 
+    // Thông báo cho Admin khi người dùng gửi yêu cầu trả sách.
     private void publishReturnRequestNotification(BookLoan loan) {
         notificationPublisher.publishToRole(
                 UserRole.ROLE_ADMIN,
@@ -579,6 +601,7 @@ public class BookLoanServiceImpl implements BookLoanService {
                 null);
     }
 
+    // Chuẩn hóa ghi chú đi kèm yêu cầu trả sách.
     private String normalizeReturnRequestNote(String note) throws BookException {
         if (note == null || note.isBlank()) return null;
         String normalized = note.trim();
@@ -589,6 +612,7 @@ public class BookLoanServiceImpl implements BookLoanService {
     }
 
     @Override
+    // Gia hạn lượt mượn nếu lượt mượn và gói thành viên đáp ứng điều kiện.
     public BookLoanDTO renewCheckout(RenewRequest renewalRequest) throws Exception {
 
         // 1. Xác thực sự tồn tại của khoản cho mượn sách
@@ -635,6 +659,7 @@ public class BookLoanServiceImpl implements BookLoanService {
     }
 
     @Override
+    // Lấy lịch sử mượn sách của người dùng hiện tại theo trạng thái và phân trang.
     public PageResponse<BookLoanDTO> getMyBookLoans(BookLoanStatus status, int page, int size) throws Exception {
         PaginationRules.validatePageAndSize(page, size);
         User currentUser = userService.getCurrentUser();
@@ -656,6 +681,7 @@ public class BookLoanServiceImpl implements BookLoanService {
     }
 
     @Override
+    // Tìm lượt mượn cho màn hình quản trị theo bộ lọc và phân trang.
     public PageResponse<BookLoanDTO> getBookLoans(BookLoanSearchRequest searchRequest) {
         try { requireAdmin(); }
         catch (org.springframework.security.access.AccessDeniedException ex) { throw ex; }
@@ -672,7 +698,7 @@ public class BookLoanServiceImpl implements BookLoanService {
                 searchRequest.getSortDirection()
         );
 
-        // Apply every supplied filter before pagination; EXISTS prevents duplicate loans.
+        // Áp dụng toàn bộ bộ lọc trước khi phân trang; EXISTS giúp tránh lặp lượt mượn trong kết quả.
         Page<BookLoan> bookLoanPage = bookLoanRepository.searchWithFilters(
                 searchRequest.getUserId(), searchRequest.getBookId(), searchRequest.getStatus(),
                 searchRequest.getStartDate(), searchRequest.getEndDate(),
@@ -686,6 +712,7 @@ public class BookLoanServiceImpl implements BookLoanService {
     }
 
     @Override
+    // Lấy các yêu cầu trả sách đang chờ Admin xác nhận.
     public PageResponse<BookLoanDTO> getPendingReturnRequests(int page, int size) throws Exception {
         requireAdmin();
         PaginationRules.validatePageAndSize(page, size);
@@ -695,6 +722,7 @@ public class BookLoanServiceImpl implements BookLoanService {
 
 
     @Override
+    // Cập nhật trạng thái các lượt mượn đã quá hạn theo một lô.
     public int updateOverdueBookLoan() {
         try { requireAdmin(); }
         catch (org.springframework.security.access.AccessDeniedException ex) { throw ex; }
@@ -702,6 +730,7 @@ public class BookLoanServiceImpl implements BookLoanService {
         return updateOverdueBookLoan(1000);
     }
 
+    // Cập nhật trạng thái các lượt mượn đã quá hạn theo một lô.
     private int updateOverdueBookLoan(int batchSize) {
         LocalDate today = LocalDate.now(java.time.ZoneId.of("Asia/Ho_Chi_Minh"));
         Pageable pageable = PageRequest.of(0, batchSize);
@@ -744,11 +773,12 @@ public class BookLoanServiceImpl implements BookLoanService {
         return updateCount;
     }
 
-    /** Internal scheduler entry point; not exposed by any HTTP controller. */
+    /** Điểm gọi nội bộ cho tác vụ định kỳ; không được cung cấp qua API HTTP. */
     public int updateOverdueBookLoansAutomatically() {
         return updateOverdueBookLoan(1000);
     }
 
+    // Kiểm tra thông số trang và sắp xếp trước khi tìm lượt mượn.
     private Pageable createPageable(Integer page,
                                     Integer size,
                                     String sortBy,
@@ -759,6 +789,7 @@ public class BookLoanServiceImpl implements BookLoanService {
         return PageRequest.of(page, size, Sort.by(direction, field));
     }
 
+    // Chuyển các lượt mượn sang DTO và đóng gói thông tin phân trang.
     private PageResponse<BookLoanDTO> convertToPageResponse(Page<BookLoan> bookLoanPage) {
         List<BookLoanDTO> bookLoanDTOs = bookLoanPage.getContent()
                 .stream()
@@ -777,6 +808,7 @@ public class BookLoanServiceImpl implements BookLoanService {
         );
     }
 
+    // Tính số ngày quá hạn dựa trên hạn trả và ngày đối chiếu.
     public int calculateOverdueDate(LocalDate dueDate, LocalDate today) {
         if (today.isBefore(dueDate) || today.isEqual(dueDate)) {
             return 0;

@@ -33,15 +33,16 @@ public class WishlistServiceImpl implements WishlistService {
     private final WishlistMapper wishlistMapper;
 
     @Override
+    // Thêm đầu sách vào danh sách yêu thích của người dùng hiện tại.
     public WishlistDTO addToWishlist(Long bookId, String notes) {
 
         User user = userService.getCurrentUser();
 
-        // 1. validate book exist
+        // 1. Kiểm tra đầu sách cần thêm có tồn tại.
         Book book = bookRepository.findById(bookId)
                 .orElseThrow(() -> new ResourceNotFoundException("BOOK_NOT_FOUND", "Không tìm thấy sách."));
 
-        // 2. check if book is already in wishlist
+        // 2. Không thêm trùng đầu sách đã có trong danh sách yêu thích.
         if (wishlistRepository.existsByUserIdAndBookId(user.getId(), bookId)) {
             throw new BusinessConflictException(
                     "WISHLIST_ITEM_EXISTS",
@@ -49,7 +50,7 @@ public class WishlistServiceImpl implements WishlistService {
             );
         }
 
-        // create wishlist
+        // Tạo mục yêu thích mới cho người dùng hiện tại.
         Wishlist wishlist = new Wishlist();
         wishlist.setUser(user);
         wishlist.setBook(book);
@@ -61,6 +62,7 @@ public class WishlistServiceImpl implements WishlistService {
     }
 
     @Override
+    // Xóa đầu sách khỏi danh sách yêu thích của người dùng hiện tại.
     public void removeFromWishlist(Long bookId) {
         User user = userService.getCurrentUser();
 
@@ -77,6 +79,7 @@ public class WishlistServiceImpl implements WishlistService {
     }
 
     @Override
+    // Lấy danh sách yêu thích của người dùng hiện tại theo trang.
     public PageResponse<WishlistDTO> getMyWishlist(int page, int size) {
         PaginationRules.validatePageAndSize(page, size);
         Long userId = userService.getCurrentUser().getId();
@@ -92,6 +95,7 @@ public class WishlistServiceImpl implements WishlistService {
         return convertToPageResponse(wishlistPage);
     }
 
+    // Chuyển danh sách yêu thích sang DTO và đóng gói thông tin phân trang.
     private PageResponse<WishlistDTO> convertToPageResponse(Page<Wishlist> wishlistPage) {
         List<WishlistDTO> wishlistDTOs = wishlistPage.getContent()
                 .stream()

@@ -5,16 +5,21 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+/** Dữ liệu trả về sau khi đăng nhập hoặc đăng ký tài khoản thành công. */
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
 public class AuthResponse {
 
-    private String jwt; // Token frontend dùng cho request tiếp theo
+    // JWT mà giao diện gửi trong các request cần đăng nhập tiếp theo.
+    private String jwt;
 
-    private String message; // Thông báo
+    // Nội dung thông báo kết quả xác thực.
+    private String message;
 
-    private String title;  // Tiêu đề thông báo
+    // Tiêu đề thông báo, nếu giao diện cần hiển thị riêng.
+    private String title;
 
-    private UserDTO user; // Thông tin user
+    // Thông tin tài khoản vừa đăng nhập hoặc đăng ký.
+    private UserDTO user;
 }

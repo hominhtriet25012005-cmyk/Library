@@ -39,6 +39,7 @@ public class FineServiceImpl implements FineService {
     private jakarta.persistence.EntityManager entityManager;
 
     @Override
+    // Khởi tạo thanh toán cho khoản phạt của người dùng hiện tại.
     public PaymentInitiateResponse payFine(Long fineId, String transactionId) throws Exception {
         if (transactionId != null && !transactionId.isBlank()) {
             throw new IllegalArgumentException("Transaction reference must come from verified payOS evidence");
@@ -59,6 +60,7 @@ public class FineServiceImpl implements FineService {
 
     @Override
     @org.springframework.transaction.annotation.Transactional
+    // Admin miễn khoản phạt sau khi kiểm tra trạng thái và ghi nhận lý do.
     public FineDTO waiveFine(WaiveFineRequest waiveFineRequest) throws Exception {
         User currentAdmin = userService.getCurrentUser();
         if (currentAdmin.getRole() != com.library.domain.UserRole.ROLE_ADMIN) {
@@ -87,6 +89,7 @@ public class FineServiceImpl implements FineService {
     }
 
     @Override
+    // Lấy các khoản phạt của người dùng hiện tại theo bộ lọc.
     public List<FineDTO> getMyFines(FineStatus status, FineType type) throws Exception {
 
         User currentUser = userService.getCurrentUser();
@@ -115,6 +118,7 @@ public class FineServiceImpl implements FineService {
     }
 
     @Override
+    // Tìm khoản phạt cho màn hình quản trị theo trạng thái, loại, người dùng và phân trang.
     public PageResponse<FineDTO> getAllFines(FineStatus status, FineType type, Long userId, int page, int size) {
         Pageable pageable = PageRequest.of(
                 page,
@@ -132,6 +136,7 @@ public class FineServiceImpl implements FineService {
         return convertToPageResponse(finePage);
     }
 
+    // Chuyển khoản phạt sang DTO và đóng gói thông tin phân trang.
     private PageResponse<FineDTO> convertToPageResponse(Page<Fine> finePage) {
         List<FineDTO> fineDTOs = finePage.getContent()
                 .stream()

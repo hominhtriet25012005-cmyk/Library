@@ -6,7 +6,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
-/** Marks overdue loans using the same transactional batch as the ADMIN fallback. */
+/** Tự động chuyển các lượt mượn quá hạn bằng cùng quy trình theo lô mà Admin có thể gọi dự phòng. */
 @Component
 @RequiredArgsConstructor
 @Slf4j
@@ -16,6 +16,7 @@ public class BookLoanOverdueScheduler {
     private final BookLoanServiceImpl bookLoanService;
 
     @Scheduled(cron = "${app.loans.overdue.cron:0 5 0 * * *}", zone = "Asia/Ho_Chi_Minh")
+    // Gọi dịch vụ cập nhật trạng thái các lượt mượn đã quá hạn.
     public void updateOverdueLoans() {
         try {
             int updated = bookLoanService.updateOverdueBookLoansAutomatically();

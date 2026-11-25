@@ -21,6 +21,7 @@ public class EmailServiceImpl implements EmailService {
     private String fromAddress;
 
     @Override
+    // Gửi email qua máy chủ SMTP đã cấu hình.
     public void sendEmail(String to, String subject, String body) {
 
         try {

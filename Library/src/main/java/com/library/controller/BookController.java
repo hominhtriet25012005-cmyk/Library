@@ -24,6 +24,7 @@ public class BookController {
     private final BookService bookService;
 
 
+    // Tạo nhiều đầu sách trong một yêu cầu.
     @PostMapping("/bulk")
     public ResponseEntity<?> createBooksBulk(
             @Valid @RequestBody List<BookDTO> bookDTOS) throws BookException {
@@ -32,10 +33,7 @@ public class BookController {
         return ResponseEntity.ok(createdBooks);
     }
 
-    /**
-     * Cập nhật một cuốn sách
-     * PUT /api/books/{id}
-     */
+    /** Cập nhật thông tin của một đầu sách theo mã. */
     @PutMapping("/{id}")
     public ResponseEntity<BookDTO> updateBook(
             @PathVariable Long id,
@@ -46,10 +44,7 @@ public class BookController {
         return ResponseEntity.ok(updatedBook);
     }
 
-    /**
-     * Xóa mềm một cuốn sách (đánh dấu là không còn hoạt động)
-     * DELETE /api/books/{id}
-     */
+    /** Ngừng hoạt động đầu sách nhưng vẫn giữ dữ liệu và lịch sử liên quan. */
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse> deleteBook(@PathVariable Long id) throws BookException {
         bookService.deleteBook(id);
@@ -57,10 +52,7 @@ public class BookController {
         return ResponseEntity.ok(new ApiResponse("Đã xóa sách thành công", true));
     }
 
-    /**
-     * Xóa vĩnh viễn một cuốn sách
-     * DELETE /api/books/{id}/permanent
-     */
+    /** Xóa vĩnh viễn đầu sách khi các ràng buộc dữ liệu cho phép. */
     @DeleteMapping("/{id}/permanent")
     public ResponseEntity<ApiResponse> hardDeleteBook(
             @PathVariable Long id) throws BookException {
@@ -69,6 +61,7 @@ public class BookController {
         return ResponseEntity.ok(new ApiResponse("Đã xóa sách vĩnh viễn", true));
     }
 
+    // Tìm danh mục sách công khai theo chủ đề, tình trạng bản sách và cách sắp xếp.
     @GetMapping
     public ResponseEntity<?> searchBooks(
             @RequestParam Map<String, String> queryParameters,
@@ -104,6 +97,7 @@ public class BookController {
         return ResponseEntity.ok(books);
     }
 
+    // Tìm sách nâng cao bằng các điều kiện được gửi trong nội dung yêu cầu.
     @PostMapping("/search")
     public ResponseEntity<PageResponse<BookDTO>> advancedSearch(
             @RequestBody BookSearchRequest searchRequest) {
@@ -112,6 +106,7 @@ public class BookController {
         return ResponseEntity.ok(books);
     }
 
+    // Lấy chi tiết đầu sách đang hoạt động theo mã.
     @GetMapping("/{id}")
     public ResponseEntity<BookDTO> getBook(@PathVariable Long id) {
         try {
@@ -127,6 +122,7 @@ public class BookController {
         }
     }
 
+    // Trả về tổng số đầu sách đang hoạt động và số đầu sách còn bản có thể mượn.
     @GetMapping("/stats")
     public ResponseEntity<BookStatsResponse> getBookStats() {
         long totalActive = bookService.getTotalActiveBooks();
@@ -137,13 +133,12 @@ public class BookController {
         return ResponseEntity.ok(stats);
     }
 
-    /**
-     * DTO phản hồi dữ liệu thống kê
-     */
+    /** Gói hai con số thống kê sách để trả về cho giao diện. */
     public static class BookStatsResponse {
         public long totalActiveBooks;
         public long totalAvailableBooks;
 
+        // Khởi tạo phản hồi thống kê với tổng sách hoạt động và còn bản.
         public BookStatsResponse(long totalActiveBooks, long totalAvailableBooks) {
             this.totalActiveBooks = totalActiveBooks;
             this.totalAvailableBooks = totalAvailableBooks;

@@ -22,18 +22,21 @@ public class FineController {
 
     private final FineService fineService;
 
+    // Chuyển lỗi thiếu quyền thành phản hồi HTTP 403 dễ hiểu.
     @ExceptionHandler(org.springframework.security.access.AccessDeniedException.class)
     ResponseEntity<?> denied() {
 
         return ResponseEntity.status(403).body(new ApiResponse("Quyền truy cập bị từ chối", false));
     }
 
+    // Chuyển dữ liệu yêu cầu thanh toán không hợp lệ thành phản hồi HTTP 400.
     @ExceptionHandler(IllegalArgumentException.class)
     ResponseEntity<?> invalid() {
 
         return ResponseEntity.badRequest().body(new ApiResponse("Yêu cầu thanh toán tiền phạt không hợp lệ", false));
     }
 
+    // Báo HTTP 409 khi trạng thái tiền phạt chưa cho phép thanh toán.
     @ExceptionHandler(IllegalStateException.class)
     ResponseEntity<?> unavailable() {
 
@@ -41,6 +44,7 @@ public class FineController {
                 "Không thể thanh toán tiền phạt; có thể cần thực hiện đối soát", false));
     }
 
+    // Tạo hoặc tiếp tục giao dịch thanh toán cho khoản phạt của người dùng.
     @PostMapping("/{id}/pay")
     public ResponseEntity<?> payFine(
             @PathVariable Long id,
@@ -51,6 +55,7 @@ public class FineController {
         return ResponseEntity.ok(res);
     }
 
+    // Quản trị viên miễn hoặc điều chỉnh khoản phạt theo lý do được gửi lên.
     @PostMapping("/waive")
     public ResponseEntity<?> waiveFine(
             @Valid @RequestBody WaiveFineRequest waiveFineRequest
@@ -60,6 +65,7 @@ public class FineController {
         return ResponseEntity.ok(fineDTO);
     }
 
+    // Lấy các khoản phạt của tài khoản đang đăng nhập, có thể lọc theo trạng thái và loại.
     @GetMapping("/my")
     public ResponseEntity<?> getMyFines(
             @RequestParam(required = false) FineStatus status,
@@ -70,6 +76,7 @@ public class FineController {
         return ResponseEntity.ok(fines);
     }
 
+    // Quản trị viên xem và lọc danh sách khoản phạt theo người dùng, trạng thái và loại.
     @GetMapping
     public ResponseEntity<?> getAllFines(
             @RequestParam(required = false) FineStatus status,

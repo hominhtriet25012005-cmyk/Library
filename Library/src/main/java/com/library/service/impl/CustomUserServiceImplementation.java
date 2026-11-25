@@ -23,6 +23,7 @@ public class CustomUserServiceImplementation  implements UserDetailsService {
     }
 
     @Override
+    // Tìm tài khoản theo email và chuyển vai trò thành quyền để Spring Security xác thực.
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
 
         // Username thực chất đang được dùng như email

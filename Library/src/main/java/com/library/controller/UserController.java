@@ -17,6 +17,7 @@ public class UserController {
 
     private  final UserService userService;
 
+    // Lấy danh sách tài khoản để quản trị viên quản lý người dùng.
     @GetMapping("/list")
     public ResponseEntity<List<UserDTO>> getAllUsers() {
 
@@ -25,6 +26,7 @@ public class UserController {
         );
     }
 
+    // Lấy hồ sơ của tài khoản đang đăng nhập dựa trên mã đăng nhập.
     @GetMapping("/profile")
     public ResponseEntity<UserDTO> getUserProfile() {
 

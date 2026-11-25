@@ -17,6 +17,7 @@ public class EmailTemplateRenderer {
     @Value("${app.frontend-url:http://localhost:5173}")
     private String frontendUrl;
 
+    // Tạo nội dung HTML email cho thông báo, có thể kèm thông tin thanh toán hoặc tiền phạt.
     public String notificationBody(Notification notification, Payment payment, Fine fine) {
         StringBuilder html = new StringBuilder(baseStart(notification.getTitle()));
         html.append("<p>").append(escape(notification.getMessage()).replace("\n", "<br>")).append("</p>");
@@ -52,6 +53,7 @@ public class EmailTemplateRenderer {
         return html.append(baseEnd()).toString();
     }
 
+    // Tạo nội dung HTML email chứa liên kết xác minh địa chỉ email.
     public String verificationBody(String fullName, String verificationLink) {
         return baseStart("Xác minh địa chỉ email")
                 + "<p>Xin chào " + escape(fullName) + ",</p>"
@@ -63,6 +65,7 @@ public class EmailTemplateRenderer {
                 + baseEnd();
     }
 
+    // Tạo phần mở đầu HTML dùng chung cho mẫu email.
     private String baseStart(String title) {
         return "<!doctype html><html lang=\"vi\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" "
                 + "content=\"width=device-width,initial-scale=1\"><title>" + escape(title)
@@ -74,15 +77,18 @@ public class EmailTemplateRenderer {
                 + "<h2>" + escape(title) + "</h2>";
     }
 
+    // Tạo phần kết thúc HTML dùng chung cho mẫu email.
     private String baseEnd() {
         return "<hr><p>Trân trọng,<br>Thư viện số</p><p style=\"color:#667085;font-size:12px\">"
                 + "Đây là email tự động. Vui lòng không trả lời thư này.</p></main></body></html>";
     }
 
+    // Tạo một dòng thông tin gồm nhãn và giá trị trong email.
     private String item(String label, String value) {
         return "<li><strong>" + escape(label) + ":</strong> " + escape(value == null ? "Chưa có" : value) + "</li>";
     }
 
+    // Chọn giá trị đầu tiên không rỗng trong danh sách.
     private String firstNonBlank(String... values) {
         for (String value : values) {
             if (value != null && !value.isBlank()) return value;
@@ -90,6 +96,7 @@ public class EmailTemplateRenderer {
         return "Chưa có";
     }
 
+    // Chỉ tạo liên kết nội bộ hợp lệ để đưa vào email.
     private String safeInternalLink(String actionUrl) {
         if (actionUrl == null || actionUrl.isBlank() || !actionUrl.startsWith("/")
                 || actionUrl.startsWith("//") || actionUrl.contains("\\")
@@ -99,15 +106,18 @@ public class EmailTemplateRenderer {
         return actionUrl;
     }
 
+    // Định dạng thời gian theo cách hiển thị trong email.
     private String formatTime(LocalDateTime value) {
         return value == null ? "Chưa có" : DATE_TIME.format(value);
     }
 
+    // Định dạng số tiền theo tiền đồng Việt Nam.
     private String formatAmount(Long amount) {
         if (amount == null) return "0";
         return String.format("%,d", amount).replace(',', '.');
     }
 
+    // Mã hóa ký tự HTML đặc biệt để nội dung không làm hỏng email.
     private String escape(String value) {
         if (value == null) return "";
         return value.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")

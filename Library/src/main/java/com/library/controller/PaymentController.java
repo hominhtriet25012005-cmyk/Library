@@ -24,6 +24,7 @@ public class PaymentController {
     private static final int MAX_PAGE_SIZE = 100;
     private final PaymentService paymentService;
 
+    // Chức năng xác minh thanh toán cũ đã ngừng; giao dịch hiện được xác nhận qua PayOS.
     @PostMapping("/verify")
     public ResponseEntity<?> verifyPayment() {
 
@@ -31,6 +32,7 @@ public class PaymentController {
                 .body(new ApiResponse("Tính năng xác thực cũ đã ngừng hoạt động; vui lòng sử dụng webhook payOS đã xác thực hoặc quy trình đối soát.", false));
     }
 
+    // Quản trị viên tra cứu lịch sử giao dịch, có thể lọc theo từ khóa, loại và trạng thái.
     @GetMapping
     public ResponseEntity<?> getAllPayments(
             @RequestParam(defaultValue = "0") int page,

@@ -13,17 +13,23 @@ import java.util.Date;
 import java.util.Set;
 import java.util.TreeSet;
 
+/** Tạo JWT và đọc các thông tin đã được xác thực từ token. */
 @Service
 public class JwtProvider {
 
+    // Cấu hình chứa khóa ký và thời hạn JWT.
     private final JwtProperties properties;
+
+    // Đồng hồ dùng để lấy thời điểm phát hành và hết hạn token.
     private final Clock clock;
 
+    /** Khởi tạo bộ xử lý JWT cùng cấu hình và đồng hồ UTC. */
     public JwtProvider(JwtProperties properties) {
         this.properties = properties;
         this.clock = Clock.systemUTC();
     }
 
+    /** Tạo JWT cho tài khoản đã được Spring Security xác thực. */
     public String generateToken(Authentication authentication) {
         Instant issuedAt = clock.instant();
         Instant expiresAt = issuedAt.plusMillis(properties.expirationMs());
@@ -41,6 +47,7 @@ public class JwtProvider {
                 .compact();
     }
 
+    /** Đọc email/tên tài khoản từ subject của JWT, có hỗ trợ token cũ chỉ có claim email. */
     public String getEmailFromJwtToken(String token) {
         Claims claims = parseClaims(token);
         String subject = claims.getSubject();
@@ -56,6 +63,7 @@ public class JwtProvider {
         return legacyEmail.toString();
     }
 
+    /** Kiểm tra chữ ký và thời hạn token rồi trả về các claim bên trong. */
     Claims parseClaims(String token) {
         if (token == null || token.isBlank()) {
             throw new IllegalArgumentException("JWT is required");
@@ -74,6 +82,7 @@ public class JwtProvider {
                 .getPayload();
     }
 
+    /** Gom các quyền của tài khoản thành chuỗi để lưu làm siêu dữ liệu trong JWT. */
     private String populateAuthorities(Collection<? extends GrantedAuthority> authorities) {
         Set<String> values = new TreeSet<>();
         for (GrantedAuthority authority : authorities) {

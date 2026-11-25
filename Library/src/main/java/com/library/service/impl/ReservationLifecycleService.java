@@ -33,6 +33,7 @@ public class ReservationLifecycleService {
     @PersistenceContext
     private EntityManager entityManager;
 
+    // Chuyển lượt chờ tiếp theo thành sẵn sàng nhận khi đầu sách có bản trống.
     public Optional<Reservation> activateNextPendingForBook(Long bookId, LocalDateTime now) {
         if (bookId == null || now == null) {
             throw new IllegalArgumentException("Book ID and activation time are required");
@@ -49,6 +50,7 @@ public class ReservationLifecycleService {
         return first;
     }
 
+    // Kích hoạt người tiếp theo trong hàng chờ khi đầu sách đã được khóa.
     private Optional<Reservation> activateNextPendingForLockedBook(Book book, LocalDateTime now) {
         List<Reservation> activeQueue = reservationRepository.findActiveQueue(book.getId());
         reorderQueue(activeQueue);
@@ -89,6 +91,7 @@ public class ReservationLifecycleService {
         return Optional.of(reservation);
     }
 
+    // Hủy các lượt đặt giữ hết hạn theo từng lô và tiếp tục hàng chờ.
     public int expireAvailableReservations(LocalDateTime now, int batchSize) {
         if (now == null || batchSize < 1) {
             throw new IllegalArgumentException("Expiry time and a positive batch size are required");
@@ -151,6 +154,7 @@ public class ReservationLifecycleService {
         return expiredCount;
     }
 
+    // Kiểm tra đầu sách có lượt đặt giữ đang sẵn sàng nhận hay không.
     public boolean hasAvailableReservationForBook(Long bookId) {
         if (bookId == null) {
 
@@ -161,6 +165,7 @@ public class ReservationLifecycleService {
                 .anyMatch(item -> item.getStatus() == ReservationStatus.AVAILABLE);
     }
 
+    // Tìm và khóa đầu sách trước khi thay đổi hàng chờ đặt giữ.
     private Book lockBook(Long bookId) {
         Book book = bookRepository.findLockedById(bookId)
                 .orElseThrow(() -> new IllegalStateException("Reservation book not found"));
@@ -169,6 +174,7 @@ public class ReservationLifecycleService {
         return book;
     }
 
+    // Cập nhật vị trí các lượt đặt giữ còn hoạt động trong hàng chờ.
     private void reorderQueue(List<Reservation> activeQueue) {
         int position = 1;
         for (Reservation reservation : activeQueue) {

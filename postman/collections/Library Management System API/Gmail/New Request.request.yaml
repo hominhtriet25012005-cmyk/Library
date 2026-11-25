@@ -1,4 +1,4 @@
 $kind: http-request
-url: ""
-method: GET
+url: http://localhost:8000/auth/verification-email
+method: POST
 order: 1000

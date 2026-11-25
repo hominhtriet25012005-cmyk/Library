@@ -12,9 +12,11 @@ import okhttp3.OkHttpClient;
 
 import java.time.Duration;
 
+/** Khởi tạo các bean tích hợp PayOS khi cấu hình payos.enabled được bật. */
 @Configuration(proxyBeanMethods = false)
 @ConditionalOnProperty(name = "payos.enabled", havingValue = "true")
 public class PayOSConfiguration {
+    /** Kiểm tra thông tin xác thực và tạo client PayOS với giới hạn thời gian chờ. */
     @Bean
     public PayOS payOS(@Value("${payos.client-id:}") String clientId,
                        @Value("${payos.api-key:}") String apiKey,
@@ -23,7 +25,7 @@ public class PayOSConfiguration {
         requireCredential(apiKey, "PAYOS_API_KEY");
         requireCredential(checksumKey, "PAYOS_CHECKSUM_KEY");
 
-        // Trạng thái hết thời gian chờ (timeout) không rõ ràng: hãy đối soát đơn hàng trước khi thử tạo lại.
+        // Khi hết thời gian chờ, kết quả giao dịch có thể chưa rõ; cần đối soát đơn trước khi tạo lại.
         OkHttpClient httpClient = new OkHttpClient.Builder()
                 .connectTimeout(Duration.ofSeconds(10))
                 .readTimeout(Duration.ofSeconds(15))
@@ -35,12 +37,14 @@ public class PayOSConfiguration {
                 .maxRetries(0).httpClient(httpClient).build());
     }
 
+    /** Đăng ký dịch vụ PayOS để các lớp nghiệp vụ gọi cổng thanh toán. */
     @Bean
     public PayOSService payOSService(PayOS payOS) {
 
         return new PayOSService(payOS);
     }
 
+    /** Dừng khởi động nếu thiếu một trong các thông tin xác thực bắt buộc của PayOS. */
     private static void requireCredential(String value, String name) {
         if (!StringUtils.hasText(value)) {
             throw new IllegalStateException("Missing payOS configuration: " + name);

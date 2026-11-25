@@ -40,6 +40,7 @@ public class BookReviewServiceImpl implements BookReviewService {
 
     @Override
     @Transactional(readOnly = true)
+    // Kiểm tra quyền Admin và tìm đánh giá theo người viết, sách, trạng thái và phân trang.
     public PageResponse<BookReviewDTO> searchAdminReviews(Long userId, Long bookId, Boolean active,
                                                            int page, int size) throws Exception {
         requireAdmin();
@@ -56,6 +57,7 @@ public class BookReviewServiceImpl implements BookReviewService {
 
     @Override
     @Transactional
+    // Ẩn đánh giá khỏi giao diện công khai nhưng vẫn giữ bản ghi trong hệ thống.
     public BookReviewDTO hideReview(Long reviewId) throws Exception {
         requireAdmin();
         if (reviewId == null || reviewId < 1) {
@@ -70,6 +72,7 @@ public class BookReviewServiceImpl implements BookReviewService {
         return bookReviewMapper.toDTO(review, true, null);
     }
 
+    // Bảo đảm tài khoản hiện tại có vai trò quản trị viên trước khi kiểm duyệt đánh giá.
     private void requireAdmin() throws Exception {
         User user = userService.getCurrentUser();
         if (user == null || user.getRole() != UserRole.ROLE_ADMIN) {
@@ -78,6 +81,7 @@ public class BookReviewServiceImpl implements BookReviewService {
     }
 
     @Override
+    // Tạo đánh giá cho sách sau khi xác nhận người dùng đã hoàn tất mượn sách.
     public BookReviewDTO createReview(CreateReviewRequest request) throws Exception {
 
         // 1. Lấy thông tin người dùng đã đăng nhập
@@ -116,6 +120,7 @@ public class BookReviewServiceImpl implements BookReviewService {
     }
 
     @Override
+    // Cho phép chủ sở hữu cập nhật nội dung, tiêu đề, số sao và lựa chọn ẩn danh.
     public BookReviewDTO updateReview(Long reviewId, UpdateReviewRequest request) throws Exception {
 
         // 1. Lấy thông tin người dùng đã đăng nhập
@@ -141,6 +146,7 @@ public class BookReviewServiceImpl implements BookReviewService {
         return bookReviewMapper.toDTO(savedBookReview, false, user.getId());
     }
 
+    // Loại bỏ ký tự vô hình và khoảng trắng thừa; trả về không có giá trị nếu nội dung rỗng.
     private String normalizeOptionalReviewText(String reviewText) {
         if (reviewText == null) {
             return null;
@@ -150,6 +156,7 @@ public class BookReviewServiceImpl implements BookReviewService {
         return cleaned.isEmpty() ? null : cleaned;
     }
 
+    // Bỏ khoảng trắng thừa ở tiêu đề và chuyển tiêu đề rỗng thành không có giá trị.
     private String normalizeOptionalTitle(String title) {
         if (title == null) {
             return null;
@@ -160,6 +167,7 @@ public class BookReviewServiceImpl implements BookReviewService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
+    // Xóa hẳn đánh giá của người dùng sau khi xác nhận quyền sở hữu.
     public void deleteReview(Long reviewId) throws Exception {
         User currentUser = userService.getCurrentUser();
 
@@ -182,6 +190,7 @@ public class BookReviewServiceImpl implements BookReviewService {
     }
 
     @Override
+    // Lấy các đánh giá đang hiển thị của sách theo trang và xác định người đang xem.
     public PageResponse<BookReviewDTO> getReviewsByBookId(Long id,
                                                           int page,
                                                           int size) throws Exception {
@@ -212,6 +221,7 @@ public class BookReviewServiceImpl implements BookReviewService {
         return convertToPageResponse(reviewPage, false, viewerId);
     }
 
+    // Chuyển các đánh giá sang DTO theo chế độ công khai hoặc quản trị và đóng gói phân trang.
     private PageResponse<BookReviewDTO> convertToPageResponse(Page<BookReview> reviewPage, boolean adminView, Long viewerId) {
 
         List<BookReviewDTO> reviewDTOs = reviewPage.getContent()
@@ -231,6 +241,7 @@ public class BookReviewServiceImpl implements BookReviewService {
         );
     }
 
+    // Kiểm tra người dùng đã có lượt mượn kết thúc bằng trạng thái đã trả, hư hỏng hoặc mất sách chưa.
     private boolean hasUserReadBook(Long userId, Long bookId) {
         return bookLoanRepository.existsByUserIdAndBookIdAndStatusIn(
                 userId,

@@ -17,6 +17,7 @@ public class SubscriptionPlanController {
 
     private final SubscriptionPlanService subscriptionPlanService;
 
+    // Lấy các gói thành viên đang được mở bán để người dùng lựa chọn.
     @GetMapping
     public ResponseEntity<?> getAllSubscriptionPlans() {
         List<SubscriptionPlanDTO> plans = subscriptionPlanService.getAvailableSubscriptionPlans();
@@ -24,6 +25,7 @@ public class SubscriptionPlanController {
         return ResponseEntity.ok(plans);
     }
 
+    // Quản trị viên xem toàn bộ gói, kể cả gói hiện không mở bán.
     @GetMapping("/admin")
     public ResponseEntity<?> getAdminSubscriptionPlans() {
         List<SubscriptionPlanDTO> plans = subscriptionPlanService.getAllSubscriptionPlan();
@@ -31,6 +33,7 @@ public class SubscriptionPlanController {
         return ResponseEntity.ok(plans);
     }
 
+    // Quản trị viên tạo một gói thành viên mới.
     @PostMapping("/admin/create")
     public ResponseEntity<?> createSubscriptionPlan(
             @Valid @RequestBody SubscriptionPlanDTO subscriptionPlanDTO
@@ -42,6 +45,7 @@ public class SubscriptionPlanController {
         return ResponseEntity.ok(plans);
     }
 
+    // Quản trị viên cập nhật thông tin gói thành viên theo mã.
     @PutMapping("/admin/{id}")
     public ResponseEntity<?> updateSubscriptionPlan(
              @Valid @RequestBody SubscriptionPlanDTO subscriptionPlanDTO,
@@ -54,6 +58,7 @@ public class SubscriptionPlanController {
         return ResponseEntity.ok(plans);
     }
 
+    // Quản trị viên ngừng hoặc xóa gói thành viên theo mã.
     @DeleteMapping("/admin/{id}")
     public ResponseEntity<?> deleteSubscriptionPlan(
             @PathVariable Long id

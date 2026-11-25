@@ -12,7 +12,7 @@ import java.security.SecureRandom;
 import java.util.Arrays;
 import java.util.Base64;
 
-/** Encrypts the one-time verification bearer token before it is stored in the email outbox. */
+/** Mã hóa mã xác minh chỉ dùng một lần trước khi lưu vào hàng chờ gửi email. */
 @Component
 public class VerificationTokenCipher {
 
@@ -29,6 +29,7 @@ public class VerificationTokenCipher {
         this.jwtSecret = jwtSecret == null ? new byte[0] : jwtSecret.getBytes(StandardCharsets.UTF_8);
     }
 
+    // Mã hóa mã xác minh trước khi lưu trong hàng chờ email.
     public String encrypt(String token) {
         try {
             byte[] iv = new byte[IV_LENGTH];
@@ -45,6 +46,7 @@ public class VerificationTokenCipher {
         }
     }
 
+    // Giải mã mã xác minh để tạo liên kết gửi cho người nhận.
     public String decrypt(String ciphertext) {
         if (ciphertext == null || !ciphertext.startsWith(PREFIX)) {
             throw new IllegalArgumentException("Nội dung xác minh email trong hàng đợi không hợp lệ.");
@@ -64,6 +66,7 @@ public class VerificationTokenCipher {
         }
     }
 
+    // Tạo khóa mã hóa từ cấu hình bí mật của ứng dụng.
     private SecretKeySpec key() throws Exception {
         if (jwtSecret.length < 32) {
             throw new IllegalStateException("JWT_SECRET phải có ít nhất 32 byte để bảo vệ hàng đợi email.");

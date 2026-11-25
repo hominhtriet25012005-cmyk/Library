@@ -20,6 +20,7 @@ public class PayOSFineSettlementService {
     @PersistenceContext private EntityManager entityManager;
 
     @Transactional
+    // Ghi nhận thanh toán khoản phạt sau khi đã xác minh kết quả PayOS.
     public void complete(Long id, String linkId, Long amount, String currency, String reference) {
         var observed = payments.findById(id).orElseThrow();
         if (observed.getFine() == null) throw new IllegalArgumentException("Fine payment required");
@@ -64,6 +65,7 @@ public class PayOSFineSettlementService {
         publishSuccessfulFinePayment(payment, fine);
     }
 
+    // Thông báo kết quả thanh toán tiền phạt thành công cho người dùng.
     private void publishSuccessfulFinePayment(com.library.model.Payment payment, com.library.model.Fine fine) {
         NotificationEventType fineEvent = fine.getStatus() == FineStatus.PAID
                 ? NotificationEventType.FINE_PAID

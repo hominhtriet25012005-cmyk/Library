@@ -31,10 +31,12 @@ public class DataInitializationComponent implements CommandLineRunner {
     private String adminFullName;
 
     @Override
+    // Chạy các bước khởi tạo dữ liệu cần thiết khi Backend khởi động.
     public void run(String... args) {
         initializeAdminUser();
     }
 
+    // Tạo tài khoản quản trị mặc định nếu chưa có tài khoản Admin.
     private void initializeAdminUser() {
         validateAdminConfiguration();
 
@@ -64,6 +66,7 @@ public class DataInitializationComponent implements CommandLineRunner {
         userRepository.save(user);
     }
 
+    // Kiểm tra cấu hình thông tin tài khoản Admin trước khi khởi tạo.
     private void validateAdminConfiguration() {
         if (!StringUtils.hasText(adminEmail) || !StringUtils.hasText(adminPassword)) {
             throw new IllegalStateException(

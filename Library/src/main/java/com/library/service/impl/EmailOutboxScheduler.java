@@ -48,6 +48,7 @@ public class EmailOutboxScheduler {
     }
 
     @Scheduled(fixedDelayString = "${app.email.outbox.poll-delay-ms:5000}")
+    // Định kỳ lấy email đến hạn trong hàng chờ và chuyển cho tiến trình gửi.
     public void dispatchDueEmails() {
         LocalDateTime now = LocalDateTime.now(BUSINESS_ZONE);
         dispatchService.recoverStaleProcessing(now, batchSize);
