@@ -1,0 +1,51 @@
+$kind: http-request
+url: "{{base_url}}/auth/login"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"email\": \"{{user_email}}\",\r
+
+    \    \"password\": \"WrongPassword123\"\r
+
+    }"
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"HTTP Status - 401 Unauthorized\", function () {\r
+
+      \    pm.response.to.have.status(401);\r
+
+      });\r
+
+      \r
+
+      const data = pm.response.json();\r
+
+      \r
+
+      pm.test(\"Mã lỗi đăng nhập chính xác\", function () {\r
+
+      \    pm.expect(data.errorCode).to.eql(\"AUTH_INVALID_CREDENTIALS\");\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Đăng nhập thất bại\", function () {\r
+
+      \    pm.expect(data.status).to.eql(false);\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Không cấp JWT Token\", function () {\r
+
+      \    pm.expect(data).to.not.have.property(\"jwt\");\r
+
+      });"
+    language: text/javascript
+order: 4000

@@ -5,6 +5,7 @@ import UserSidebar from "./UserSidebar";
 import Navbar from "./Navbar";
 import { drawerWidth } from "./layout";
 import PageLoader from "../../../components/PageLoader";
+import ChatboxWidget from "../../../components/chatbox/ChatboxWidget";
 
 const UserLayout = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -43,6 +44,7 @@ const UserLayout = () => {
           </Suspense>
         </Box>
       </Box>
+      <ChatboxWidget />
     </Box>
   );
 };

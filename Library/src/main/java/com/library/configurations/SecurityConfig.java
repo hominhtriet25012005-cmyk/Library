@@ -20,7 +20,7 @@ import java.util.Collections;
 
 /** Cấu hình phân quyền HTTP, JWT, CORS và mã hóa mật khẩu cho Backend. */
 @Configuration
-@EnableConfigurationProperties(JwtProperties.class)
+@EnableConfigurationProperties({JwtProperties.class, ChatbotProperties.class})
 public class SecurityConfig {
 
     // Tạo và kiểm tra JWT cho request đã đăng nhập.
@@ -80,6 +80,8 @@ public class SecurityConfig {
                                 "/api/reviews/book/*").permitAll()
                         // API tìm kiếm sách công khai; các API còn lại dưới /api cần đăng nhập.
                         .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/books/search").permitAll()
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/chatbot/availability").permitAll()
+                        .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/chatbot/message").permitAll()
                         .requestMatchers("/api/**").authenticated()
                         .anyRequest().permitAll()
                 )

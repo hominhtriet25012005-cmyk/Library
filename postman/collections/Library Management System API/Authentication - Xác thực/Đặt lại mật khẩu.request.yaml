@@ -1,0 +1,47 @@
+$kind: http-request
+url: "{{base_url}}/auth/reset-password"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"token\": \"{{reset_token}}\",\r
+
+    \    \"password\": \"{{new_password}}\"\r
+
+    }"
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"HTTP Status - 200 OK\", function () {\r
+
+      \    pm.response.to.have.status(200);\r
+
+      });\r
+
+      \r
+
+      const data = pm.response.json();\r
+
+      \r
+
+      pm.test(\"Đặt lại mật khẩu thành công\", function () {\r
+
+      \    pm.expect(data.status).to.eql(true);\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Thông báo phản hồi chính xác\", function () {\r
+
+      \    pm.expect(data.message).to.eql(\r
+
+      \        \"Đặt lại mật khẩu thành công\"\r
+
+      \    );\r
+
+      });"
+    language: text/javascript
+order: 8000

@@ -4,6 +4,7 @@ import { ThemeProvider } from "@mui/material/styles";
 import { Outlet, useLocation } from "react-router-dom";
 import PublicNavbar from "./PublicNavbar";
 import PublicFooter from "./PublicFooter";
+import ChatboxWidget from "../../../components/chatbox/ChatboxWidget";
 import {
   createPublicTheme,
   publicFonts,
@@ -54,6 +55,7 @@ const PublicLayout = ({ children }) => {
             {children ?? <Outlet />}
           </Box>
           <PublicFooter />
+          <ChatboxWidget />
         </Box>
       </ThemeProvider>
     </PublicLayoutContext.Provider>

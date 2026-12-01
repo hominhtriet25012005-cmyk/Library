@@ -1,0 +1,49 @@
+$kind: http-request
+url: "{{base_url}}/auth/login"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"email\": \"{{user_email}}\"\r
+
+    }"
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"HTTP Status - 400 Bad Request\", function () {\r
+
+      \    pm.response.to.have.status(400);\r
+
+      });\r
+
+      \r
+
+      const data = pm.response.json();\r
+
+      \r
+
+      pm.test(\"Thông báo thiếu mật khẩu\", function () {\r
+
+      \    pm.expect(data.message).to.eql(\"Yêu cầu nhập mật khẩu.\");\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Trạng thái thất bại\", function () {\r
+
+      \    pm.expect(data.status).to.eql(false);\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Không cấp JWT Token\", function () {\r
+
+      \    pm.expect(data).to.not.have.property(\"jwt\");\r
+
+      });"
+    language: text/javascript
+order: 6000

@@ -1,0 +1,39 @@
+$kind: http-request
+url: "{{base_url}}/auth/login"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"email\": \"{{admin_email}}\",\r
+
+    \    \"password\": \"{{admin_password}}\"\r
+
+    }"
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Đăng nhập Admin thành công\", function () {\r
+
+      \    pm.response.to.have.status(200);\r
+
+      });\r
+
+      \r
+
+      if (pm.response.code === 200) {\r
+
+      \    const data = pm.response.json();\r
+
+      \r
+
+      \    if (data.jwt) {\r
+
+      \        pm.environment.set(\"admin_token\", data.jwt);\r
+
+      \    }\r
+
+      }"
+    language: text/javascript
+order: 1000

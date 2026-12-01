@@ -1,0 +1,73 @@
+$kind: http-request
+url: "{{base_url}}/auth/signup"
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"fullName\": \"Nguyễn Văn Test\",\r
+
+    \    \"email\": \"test1@example.com\",\r
+
+    \    \"password\": \"12345678\",\r
+
+    \    \"phone\": \"0901234567\"\r
+
+    }"
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"Đăng ký tài khoản thành công\", function () {\r
+
+      \    pm.response.to.have.status(200);\r
+
+      });\r
+
+      \r
+
+      if (pm.response.code === 200) {\r
+
+      \    const data = pm.response.json();\r
+
+      \r
+
+      \    pm.test(\"Tài khoản có quyền ROLE_USER\", function () {\r
+
+      \        pm.expect(data.user.role).to.eql(\"ROLE_USER\");\r
+
+      \    });\r
+
+      \r
+
+      \    pm.test(\"JWT Token tồn tại\", function () {\r
+
+      \        pm.expect(data.jwt).to.be.a(\"string\").and.not.empty;\r
+
+      \    });\r
+
+      \r
+
+      \    pm.test(\"Không trả về mật khẩu\", function () {\r
+
+      \        pm.expect(data.user).to.not.have.property(\"password\");\r
+
+      \    });\r
+
+      \r
+
+      \    pm.test(\"Email chưa được xác minh\", function () {\r
+
+      \        pm.expect(data.user.verified).to.eql(false);\r
+
+      \    });\r
+
+      \r
+
+      \    pm.environment.set(\"new_user_id\", data.user.id);\r
+
+      \    pm.environment.set(\"new_user_token\", data.jwt);\r
+
+      }"
+    language: text/javascript
+order: 3000
