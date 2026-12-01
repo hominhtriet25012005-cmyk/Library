@@ -258,7 +258,7 @@ public class ReservationServiceImpl implements ReservationService {
         }
         // Lượt đặt giữ áp dụng hạn mượn theo gói; hạn mặc định của luồng giao sách thông thường không đổi.
         request.setCheckoutDays(Math.min(14, maxDays));
-        request.setNotes("Assign Booked by Admin");
+        request.setNotes("Quản trị viên đã xác nhận giao sách");
 
         // Bản sách đã được trừ khỏi số bản sẵn có khi yêu cầu chuyển sang trạng thái sẵn sàng nhận.
         bookLoanService.checkoutReservedBookForUser(

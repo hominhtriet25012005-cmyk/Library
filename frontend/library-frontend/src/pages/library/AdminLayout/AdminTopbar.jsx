@@ -9,7 +9,6 @@ import {
   Chip,
   Divider,
   IconButton,
-  ListSubheader,
   List,
   ListItemButton,
   Menu,
@@ -27,8 +26,6 @@ import NotificationsNoneRoundedIcon from "@mui/icons-material/NotificationsNoneR
 import DoneAllRoundedIcon from "@mui/icons-material/DoneAllRounded";
 import AccountCircleRoundedIcon from "@mui/icons-material/AccountCircleRounded";
 import SwapHorizRoundedIcon from "@mui/icons-material/SwapHorizRounded";
-import SettingsIcon from "@mui/icons-material/Settings";
-import LogoutIcon from "@mui/icons-material/Logout";
 import { useAuth } from "../../../auth/useAuth";
 import { adminDrawerWidth } from "./AdminSidebar";
 import { formatDateTimeVN } from "../../../utils/formatters";
@@ -36,11 +33,10 @@ import { useNotifications } from "../../../notifications/useNotifications.js";
 import NotificationPagination from "../../../notifications/NotificationPagination.jsx";
 import { notificationPath } from "../../../api/notifications.js";
 
-const AdminTopbar = ({ onMenuClick, density, onDensityChange }) => {
-  const { user, signOut } = useAuth();
+const AdminTopbar = ({ onMenuClick }) => {
+  const { user } = useAuth();
   const navigate = useNavigate();
   const [accountAnchor, setAccountAnchor] = useState(null);
-  const [settingsAnchor, setSettingsAnchor] = useState(null);
   const [notificationAnchor, setNotificationAnchor] = useState(null);
   const {
     notifications,
@@ -60,13 +56,7 @@ const AdminTopbar = ({ onMenuClick, density, onDensityChange }) => {
 
   const go = (path) => {
     setAccountAnchor(null);
-    setSettingsAnchor(null);
     navigate(path);
-  };
-  const logout = () => {
-    setAccountAnchor(null);
-    signOut();
-    navigate("/login", { replace: true });
   };
 
   return (
@@ -92,11 +82,11 @@ const AdminTopbar = ({ onMenuClick, density, onDensityChange }) => {
         </IconButton>
         <Box sx={{ flexGrow: 1 }} />
 
-        <Tooltip title="Về trang chủ Thư viện Kinh sách Phật giáo">
+        <Tooltip title="Về trang chủ website">
           <IconButton
             component={RouterLink}
             to="/"
-            aria-label="Về trang chủ Thư viện Kinh sách"
+            aria-label="Về trang chủ website"
             sx={{
               width: 38,
               height: 38,
@@ -242,47 +232,6 @@ const AdminTopbar = ({ onMenuClick, density, onDensityChange }) => {
           <NotificationPagination page={notificationPage} totalPages={notificationTotalPages}
             loading={notificationsLoading} onChange={changeNotificationPage} />
         </Popover>
-        <Tooltip title="Cài đặt">
-          <IconButton
-            aria-label="Mở cài đặt"
-            onClick={(event) => setSettingsAnchor(event.currentTarget)}
-          >
-            <SettingsIcon />
-          </IconButton>
-        </Tooltip>
-        <Menu
-          anchorEl={settingsAnchor}
-          open={Boolean(settingsAnchor)}
-          onClose={() => setSettingsAnchor(null)}
-        >
-          <MenuItem onClick={() => go("/user/profile")}>Hồ sơ của tôi</MenuItem>
-          <Divider />
-          <ListSubheader>Mật độ hiển thị ADMIN</ListSubheader>
-          <MenuItem
-            selected={density === "comfortable"}
-            onClick={() => {
-              onDensityChange("comfortable");
-              setSettingsAnchor(null);
-            }}
-          >
-            Thoáng
-          </MenuItem>
-          <MenuItem
-            selected={density === "compact"}
-            onClick={() => {
-              onDensityChange("compact");
-              setSettingsAnchor(null);
-            }}
-          >
-            Gọn
-          </MenuItem>
-          <Box sx={{ px: 2, pb: 1 }}>
-            <Typography variant="caption" color="text.secondary">
-              Chỉ lưu trên trình duyệt này.
-            </Typography>
-          </Box>
-        </Menu>
-
         <Tooltip title="Tài khoản">
           <IconButton
             aria-label="Mở menu tài khoản"
@@ -322,11 +271,6 @@ const AdminTopbar = ({ onMenuClick, density, onDensityChange }) => {
           <MenuItem onClick={() => go("/user/profile")}>
             <AccountCircleRoundedIcon fontSize="small" sx={{ mr: 1.5 }} />
             Hồ sơ của tôi
-          </MenuItem>
-          <Divider />
-          <MenuItem onClick={logout}>
-            <LogoutIcon fontSize="small" sx={{ mr: 1.5 }} />
-            Đăng xuất
           </MenuItem>
         </Menu>
       </Toolbar>

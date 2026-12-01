@@ -53,12 +53,12 @@ const faqItems = [
   {
     question: "Làm thế nào để gửi yêu cầu đặt giữ?",
     answer:
-      "Khi một ấn phẩm đang được mượn hết (0 bản sẵn sàng), bạn hãy mở trang chi tiết của cuốn kinh sách đó, đăng nhập tài khoản bạn đọc đang có gói thành viên hoạt động và nhấn nút “Đặt giữ sách (Xếp hàng)”. Hệ thống sẽ ghi nhận vị trí chờ và thông báo khi có bản sách trả về.",
+      "Khi một ấn phẩm đang được mượn hết, bạn hãy mở trang chi tiết của cuốn kinh sách đó, đăng nhập tài khoản bạn đọc đang có gói thành viên hoạt động và nhấn nút “Đặt giữ sách”. Hệ thống sẽ ghi nhận vị trí chờ và thông báo khi có bản sách trả về.",
   },
   {
     question: "Làm thế nào để theo dõi sách đang mượn?",
     answer:
-      "Sau khi đăng nhập, bạn chọn mục “Khu vực bạn đọc” (/user) -> “Sách đang mượn” (/user/my-loans) để kiểm tra ngày mượn, hạn trả dự kiến, số lần đã gia hạn và lịch sử hoàn trả.",
+      "Sau khi đăng nhập, bạn chọn mục “Khu vực bạn đọc” -> “Sách đang mượn” để kiểm tra ngày mượn, hạn trả dự kiến, số lần đã gia hạn và lịch sử hoàn trả.",
   },
 ];
 
@@ -530,13 +530,6 @@ export const ContactPage = () => {
               }}
             >
               Câu hỏi thường gặp
-            </Typography>
-            <Typography
-              variant="body2"
-              sx={{ color: publicPalette.textSecondary }}
-            >
-              Các hướng dẫn bên dưới bám sát quy trình nghiệp vụ đang vận hành
-              trên hệ thống thư viện.
             </Typography>
           </Box>
 

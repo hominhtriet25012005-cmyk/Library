@@ -128,7 +128,14 @@ const Dashboard = () => {
       {/* Header */}
       <PageHeader
         title="Tổng quan bạn đọc"
-        icon={AutoStoriesRoundedIcon}
+        sx={{
+          "& h1": {
+            fontSize: { xs: "1.6rem", sm: "1.85rem" },
+            fontWeight: 800,
+            color: "#8C6230",
+            letterSpacing: "-0.02em",
+          },
+        }}
         action={{
           label: "Khám phá sách",
           icon: ExploreRoundedIcon,

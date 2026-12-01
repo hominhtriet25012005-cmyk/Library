@@ -409,7 +409,8 @@ export const UserSettingsPage = () => {
                   color="text.secondary"
                   sx={{ fontSize: "0.825rem", mt: 0.25 }}
                 >
-                  Nhận email khi ADMIN đăng thông báo chung và chọn gửi email
+                  Nhận email khi Quản trị viên đăng thông báo chung và chọn gửi
+                  email
                 </Typography>
               </Box>
               <Switch

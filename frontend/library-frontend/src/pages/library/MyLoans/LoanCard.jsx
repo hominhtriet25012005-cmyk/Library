@@ -66,8 +66,7 @@ const LoanCard = ({ loan, fines = [], onAction }) => {
             width: 80,
             height: 110,
             borderRadius: 2,
-            bgcolor: () =>
-              "#f1f5f9",
+            bgcolor: () => "#f1f5f9",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -121,7 +120,7 @@ const LoanCard = ({ loan, fines = [], onAction }) => {
                 <Chip
                   size="small"
                   icon={<HourglassTopRoundedIcon />}
-                  label="Chờ ADMIN xác nhận"
+                  label="Chờ Quản trị viên xác nhận"
                   color="warning"
                   variant="outlined"
                 />
@@ -151,8 +150,7 @@ const LoanCard = ({ loan, fines = [], onAction }) => {
               gap: 1.5,
               p: 1.5,
               borderRadius: 2,
-              bgcolor: () =>
-                "#f8fafc",
+              bgcolor: () => "#f8fafc",
               border: "1px solid",
               borderColor: "divider",
             }}
@@ -230,7 +228,8 @@ const LoanCard = ({ loan, fines = [], onAction }) => {
       {hasPendingReturnRequest(loan) && (
         <Alert severity="warning" sx={{ mt: 2, borderRadius: 2 }}>
           Đã gửi yêu cầu trả lúc {formatDateTimeVN(loan.returnRequestedAt)}.
-          Lượt mượn chỉ hoàn tất sau khi ADMIN tiếp nhận và kiểm tra sách.
+          Lượt mượn chỉ hoàn tất sau khi Quản trị viên tiếp nhận và kiểm tra
+          sách.
           {loan.returnRequestNote && (
             <Typography variant="body2" sx={{ mt: 0.5 }}>
               Ghi chú của bạn: {loan.returnRequestNote}
@@ -242,7 +241,7 @@ const LoanCard = ({ loan, fines = [], onAction }) => {
       {fines.length > 0 && (
         <Alert severity="info" sx={{ mt: 2, borderRadius: 2 }}>
           <Typography variant="body2" sx={{ fontWeight: 700, mb: 0.5 }}>
-            Khoản phạt sau khi ADMIN kiểm tra
+            Khoản phạt sau khi Quản trị viên kiểm tra
           </Typography>
           <Box sx={{ display: "grid", gap: 0.75 }}>
             {fines.map((fine) => (
@@ -297,7 +296,7 @@ const LoanCard = ({ loan, fines = [], onAction }) => {
           )}
           {loan.checkedInAt && (
             <Typography variant="caption" sx={{ color: "#475569" }}>
-              ADMIN tiếp nhận lúc:{" "}
+              Quản trị viên tiếp nhận lúc:{" "}
               <strong>{formatDateTimeVN(loan.checkedInAt)}</strong>
             </Typography>
           )}
@@ -306,7 +305,7 @@ const LoanCard = ({ loan, fines = [], onAction }) => {
               variant="caption"
               sx={{ color: "#475569", gridColumn: { sm: "1 / -1" } }}
             >
-              Kết quả kiểm tra của ADMIN: {loan.inspectionNote}
+              Kết quả kiểm tra của Quản trị viên: {loan.inspectionNote}
             </Typography>
           )}
           {status === "OVERDUE" && (
@@ -323,7 +322,10 @@ const LoanCard = ({ loan, fines = [], onAction }) => {
               variant="caption"
               sx={{ color: "#475569", gridColumn: { sm: "1 / -1" } }}
             >
-              Ghi chú: {loan.notes}
+              Ghi chú:{" "}
+              {loan.notes === "Assign Booked by Admin"
+                ? "Quản trị viên đã xác nhận giao sách"
+                : loan.notes}
             </Typography>
           )}
         </Box>

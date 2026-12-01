@@ -1062,7 +1062,7 @@ const AdminLoansPage = () => {
                 value={formatDateTimeVN(selected.returnRequestedAt)}
               />
               <Detail
-                label="Ngày ADMIN tiếp nhận"
+                label="Ngày Quản trị viên tiếp nhận"
                 value={formatDateVN(selected.checkedInAt)}
               />
               <Box sx={{ gridColumn: { sm: "1 / -1" } }}>
@@ -1073,7 +1073,7 @@ const AdminLoansPage = () => {
               </Box>
               <Box sx={{ gridColumn: { sm: "1 / -1" } }}>
                 <Detail
-                  label="Kết quả kiểm tra của ADMIN"
+                  label="Kết quả kiểm tra của Quản trị viên"
                   value={selected.inspectionNote || "Chưa có ghi chú kiểm tra"}
                 />
               </Box>
@@ -1092,7 +1092,11 @@ const AdminLoansPage = () => {
               <Box sx={{ gridColumn: { sm: "1 / -1" } }}>
                 <Detail
                   label="Ghi chú"
-                  value={selected.notes || "Không có ghi chú"}
+                  value={
+                    selected.notes === "Assign Booked by Admin"
+                      ? "Quản trị viên đã xác nhận giao sách"
+                      : selected.notes || "Không có ghi chú"
+                  }
                 />
               </Box>
             </Box>
@@ -1327,8 +1331,8 @@ const AdminLoansPage = () => {
                         display="block"
                         sx={{ mt: 1 }}
                       >
-                        Số tiền cuối cùng do Backend tính lại khi ADMIN xác
-                        nhận.
+                        Số tiền cuối cùng do Backend tính lại khi Quản trị viên
+                        xác nhận.
                       </Typography>
                     </Paper>
                   )}

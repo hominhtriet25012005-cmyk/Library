@@ -45,6 +45,8 @@ export const SearchFilterBar = ({
     }
   };
 
+  const hasSearch = onSearchChange !== undefined;
+
   return (
     <Paper
       variant="outlined"
@@ -66,7 +68,7 @@ export const SearchFilterBar = ({
         alignItems="center"
         sx={{ minWidth: 0 }}
       >
-        {onSearchChange !== undefined && (
+        {hasSearch && (
           <TextField
             size="small"
             placeholder={searchPlaceholder}
@@ -107,7 +109,7 @@ export const SearchFilterBar = ({
               },
             }}
             sx={{
-              flex: { xs: "1 1 100%", sm: "1 1 240px" },
+              flex: { xs: "1 1 100%", sm: "1 1 260px" },
               minWidth: 0,
               width: { xs: "100%", sm: "auto" },
               "& .MuiOutlinedInput-root": {
@@ -127,12 +129,15 @@ export const SearchFilterBar = ({
             useFlexGap
             flexWrap="wrap"
             sx={{
-              flex: { xs: "1 1 100%", sm: "2 1 320px" },
+              flex: hasSearch
+                ? { xs: "1 1 100%", sm: "0 1 auto" }
+                : { xs: "1 1 100%", sm: "1 1 320px" },
               minWidth: 0,
               width: { xs: "100%", sm: "auto" },
               "& > *": {
                 width: { xs: "100%", sm: "auto" },
                 maxWidth: "100%",
+                ...(hasSearch ? {} : { flex: { xs: "1 1 100%", sm: "1 1 160px" } }),
               },
             }}
           >
@@ -150,8 +155,7 @@ export const SearchFilterBar = ({
             alignItems="center"
             justifyContent="flex-end"
             sx={{
-              ml: { lg: "auto" },
-              flex: { xs: "1 1 100%", sm: "0 1 auto" },
+              flex: { xs: "1 1 100%", sm: "0 0 auto" },
               minWidth: 0,
               width: { xs: "100%", sm: "auto" },
             }}

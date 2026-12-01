@@ -112,7 +112,7 @@ const MyLoans = () => {
       setMessage(
         action.kind === "renew"
           ? "Đã gia hạn thành công. Danh sách đang được làm mới."
-          : "Đã gửi yêu cầu trả sách. Lượt mượn vẫn được giữ nguyên cho đến khi ADMIN tiếp nhận và kiểm tra sách.",
+          : "Đã gửi yêu cầu trả sách. Lượt mượn vẫn được giữ nguyên cho đến khi Quản trị viên tiếp nhận và kiểm tra sách.",
       );
       setAction(null);
       setLoading(true);
@@ -378,16 +378,15 @@ const MyLoans = () => {
                   severity="info"
                   sx={{ borderRadius: 2, fontSize: "0.8125rem" }}
                 >
-                  Thao tác này chỉ gửi yêu cầu. Lượt mượn và tồn kho chưa thay
-                  đổi cho đến khi ADMIN nhận sách, kiểm tra và xác nhận kết quả.
-                  Vui lòng mang sách đến quầy thư viện.
+                  Thao tác này chỉ gửi yêu cầu. Vui lòng mang sách đến quầy thư
+                  viện.
                 </Alert>
                 <TextField
                   fullWidth
                   multiline
                   minRows={2}
                   maxRows={4}
-                  label="Ghi chú khi gửi yêu cầu (không bắt buộc)"
+                  label="Ghi chú (Không bắt buộc)"
                   value={returnNote}
                   onChange={(event) => setReturnNote(event.target.value)}
                   slotProps={{ htmlInput: { maxLength: 500 } }}

@@ -99,22 +99,24 @@ const SidebarDrawer = ({ onNavigate }) => {
               sx={{
                 fontWeight: 800,
                 color: "white",
-                letterSpacing: 0.5,
-                fontSize: "1.0625rem",
-                lineHeight: 1.2,
+                letterSpacing: 0.2,
+                fontSize: "0.95rem",
+                lineHeight: 1.25,
                 transition: "color 0.2s ease-in-out",
               }}
             >
-              THƯ VIỆN SỐ
+              Thư viện Kinh sách Phật giáo
             </Typography>
             <Typography
               variant="caption"
               sx={{
                 color: "#c8dcd3",
                 fontWeight: 600,
-                letterSpacing: 0.8,
-                fontSize: "0.72rem",
+                letterSpacing: 0.6,
+                fontSize: "0.68rem",
                 textTransform: "uppercase",
+                display: "block",
+                mt: 0.35,
               }}
             >
               Cổng tra cứu & bạn đọc

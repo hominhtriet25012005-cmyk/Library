@@ -379,7 +379,7 @@ const ProfilePage = () => {
                     variant="body1"
                     sx={{ fontWeight: 600, color: "#1e293b" }}
                   >
-                    {isAdmin ? "Quản trị viên (Admin)" : "Bạn đọc "}
+                    {isAdmin ? "Quản trị viên" : "Bạn đọc "}
                   </Typography>
                 </Box>
               </Box>

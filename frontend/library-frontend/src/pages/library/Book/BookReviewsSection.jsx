@@ -137,7 +137,10 @@ const BookReviewsSection = ({ bookId }) => {
             anonymous: Boolean(review.anonymous),
             reviewText: cleanReviewText(review.reviewText),
           }
-        : { ...emptyForm, anonymous: Boolean(settings?.privacy?.anonymousReview) },
+        : {
+            ...emptyForm,
+            anonymous: Boolean(settings?.privacy?.anonymousReview),
+          },
     );
     setFormError("");
     setFormOpen(true);
@@ -414,10 +417,8 @@ const BookReviewsSection = ({ bookId }) => {
                       variant="body2"
                       sx={{ color: "#315B4C", fontSize: "0.85rem" }}
                     >
-                      Bạn có thể đánh giá sau khi ADMIN kiểm tra và kết thúc
-                      lượt mượn, dù sách được ghi nhận đã trả, hư hỏng hay mất.
-                      Khoản phạt (nếu có) được xử lý riêng và không khóa quyền
-                      đánh giá.
+                      Bạn có thể đánh giá sau khi Quản trị viên kiểm tra và kết
+                      thúc lượt mượn.
                     </Typography>
                   </>
                 ) : user ? (
@@ -432,10 +433,10 @@ const BookReviewsSection = ({ bookId }) => {
                       variant="body2"
                       sx={{ color: "#64748b", fontSize: "0.85rem" }}
                     >
-                      Bạn có thể đánh giá sau khi ADMIN kiểm tra và kết thúc
-                      lượt mượn, dù sách được ghi nhận đã trả, hư hỏng hay mất.
-                      Khoản phạt (nếu có) được xử lý riêng và không khóa quyền
-                      đánh giá.
+                      Bạn có thể đánh giá sau khi Quản trị viên kiểm tra và kết
+                      thúc lượt mượn, dù sách được ghi nhận đã trả, hư hỏng hay
+                      mất. Khoản phạt (nếu có) được xử lý riêng và không khóa
+                      quyền đánh giá.
                     </Typography>
                   </>
                 ) : (
@@ -450,37 +451,15 @@ const BookReviewsSection = ({ bookId }) => {
                       variant="body2"
                       sx={{ color: "#64748b", fontSize: "0.85rem" }}
                     >
-                      Vui lòng đăng nhập và chờ ADMIN kiểm tra, kết thúc lượt
-                      mượn trước khi gửi đánh giá.
+                      Vui lòng đăng nhập và chờ Quản trị viên kiểm tra, kết thúc
+                      lượt mượn trước khi gửi đánh giá.
                     </Typography>
                   </>
                 )}
               </Box>
             </Box>
 
-            {activeLoan ? (
-              <Button
-                component={Link}
-                to="/user/my-loans"
-                variant="contained"
-                size="small"
-                sx={{
-                  whiteSpace: "nowrap",
-                  borderRadius: "8px",
-                  textTransform: "none",
-                  fontWeight: 700,
-                  bgcolor: "#315B4C",
-                  "&:hover": { bgcolor: "#244539" },
-                  boxShadow: "none",
-                  px: 2,
-                  py: 0.8,
-                  flexShrink: 0,
-                  alignSelf: { xs: "stretch", sm: "center" },
-                }}
-              >
-                Đến trang Trả sách →
-              </Button>
-            ) : !user ? (
+            {!user && (
               <Button
                 component={Link}
                 to="/login"
@@ -497,7 +476,7 @@ const BookReviewsSection = ({ bookId }) => {
               >
                 Đăng nhập
               </Button>
-            ) : null}
+            )}
           </Paper>
         )}
 
@@ -517,7 +496,11 @@ const BookReviewsSection = ({ bookId }) => {
       ) : (
         <Box sx={{ display: "grid", gap: 2 }}>
           {visible.map((review) => {
-            const isMe = review.ownedByCurrentUser === true || (review.userId != null && user?.id != null && Number(review.userId) === Number(user.id));
+            const isMe =
+              review.ownedByCurrentUser === true ||
+              (review.userId != null &&
+                user?.id != null &&
+                Number(review.userId) === Number(user.id));
             const isAnonymous = Boolean(review.anonymous);
             const authorInitial = isAnonymous
               ? "?"
@@ -525,7 +508,9 @@ const BookReviewsSection = ({ bookId }) => {
                 ? review.userName.charAt(0).toUpperCase()
                 : "U";
             const authorDisplayName = isAnonymous
-              ? (isMe ? "Độc giả ẩn danh (Đánh giá của bạn)" : "Độc giả ẩn danh")
+              ? isMe
+                ? "Độc giả ẩn danh (Đánh giá của bạn)"
+                : "Độc giả ẩn danh"
               : isMe
                 ? `${review.userName || "Bạn"} (Đánh giá của bạn)`
                 : review.userName || "Độc giả";
@@ -652,10 +637,21 @@ const BookReviewsSection = ({ bookId }) => {
           </IconButton>
         </DialogTitle>
         <DialogContent dividers sx={{ py: 2.5 }}>
-          <FormControlLabel label="Ẩn tên của tôi với người đọc khác" control={
-            <Checkbox checked={Boolean(form.anonymous)} disabled={busy}
-              onChange={(event) => setForm((current) => ({ ...current, anonymous: event.target.checked }))} />
-          } />
+          <FormControlLabel
+            label="Ẩn tên của tôi với người đọc khác"
+            control={
+              <Checkbox
+                checked={Boolean(form.anonymous)}
+                disabled={busy}
+                onChange={(event) =>
+                  setForm((current) => ({
+                    ...current,
+                    anonymous: event.target.checked,
+                  }))
+                }
+              />
+            }
+          />
           <Box sx={{ display: "grid", gap: 2.5 }}>
             {!editing && (
               <Alert

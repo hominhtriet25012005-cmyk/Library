@@ -505,7 +505,7 @@ const BookDetailContent = ({ id }) => {
                           sx={{ color: "#b45309", display: "block" }}
                         >
                           {activeReservation.status === "AVAILABLE"
-                            ? `Sẵn sàng nhận trước ${formatDateVN(activeReservation.availableUntil)}; lượt mượn bắt đầu khi ADMIN giao sách.`
+                            ? `Sẵn sàng nhận trước ${formatDateVN(activeReservation.availableUntil)}; lượt mượn bắt đầu khi Quản trị viên giao sách.`
                             : `Đang ở vị trí hàng chờ #${activeReservation.queuePosition ?? "—"}.`}
                         </Typography>
                       </Box>

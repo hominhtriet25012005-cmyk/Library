@@ -20,7 +20,6 @@ import WorkspacePremiumRoundedIcon from "@mui/icons-material/WorkspacePremiumRou
 import ReceiptLongRoundedIcon from "@mui/icons-material/ReceiptLongRounded";
 import PaymentsRoundedIcon from "@mui/icons-material/PaymentsRounded";
 import MenuBookRoundedIcon from "@mui/icons-material/MenuBookRounded";
-import SwapHorizRoundedIcon from "@mui/icons-material/SwapHorizRounded";
 import LogoutIcon from "@mui/icons-material/Logout";
 import { useAuth } from "../../../auth/useAuth";
 import { adminNavigationSections, isAdminNavActive } from "./adminNavigation";
@@ -104,6 +103,7 @@ const AdminSidebarContent = ({ onNavigate }) => {
               borderRadius: 2,
               display: "grid",
               placeItems: "center",
+              flexShrink: 0,
               bgcolor: "#315B4C",
               border: "1px solid #A98247",
               transition: "all 0.2s ease-in-out",
@@ -111,18 +111,28 @@ const AdminSidebarContent = ({ onNavigate }) => {
           >
             <MenuBookRoundedIcon />
           </Box>
-          <Box>
+          <Box sx={{ minWidth: 0 }}>
             <Typography
               className="admin-logo-title"
               sx={{
-                fontWeight: 700,
-                lineHeight: 1.2,
+                fontWeight: 750,
+                fontSize: "0.875rem",
+                lineHeight: 1.25,
                 transition: "color 0.2s ease-in-out",
               }}
             >
-              Thư viện
+              Thư viện Kinh sách Phật giáo
             </Typography>
-            <Typography variant="caption" sx={{ color: "#c8dcd3" }}>
+            <Typography
+              variant="caption"
+              sx={{
+                color: "#c8dcd3",
+                fontSize: "0.68rem",
+                letterSpacing: 0.5,
+                display: "block",
+                mt: 0.25,
+              }}
+            >
               KHU QUẢN TRỊ
             </Typography>
           </Box>
@@ -204,20 +214,6 @@ const AdminSidebarContent = ({ onNavigate }) => {
           flexShrink: 0,
         }}
       >
-        <ListItemButton
-          component={RouterLink}
-          to="/user"
-          onClick={onNavigate}
-          sx={{ borderRadius: 2, color: "#e5eeff" }}
-        >
-          <ListItemIcon sx={{ minWidth: 38, color: "#c4dbd0" }}>
-            <SwapHorizRoundedIcon />
-          </ListItemIcon>
-          <ListItemText
-            primary="Giao diện người dùng"
-            primaryTypographyProps={{ fontSize: 14 }}
-          />
-        </ListItemButton>
         <ListItemButton
           onClick={logout}
           sx={{ borderRadius: 2, color: "#e5eeff" }}
